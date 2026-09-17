@@ -66,6 +66,7 @@ public class LessonsService {
         StudyPlans studyPlansSaved = studyPlanRepository.save(studyPlans);
         return studyPlansSaved.getId();
     }
+    @Transactional
     public UUID addDay(UUID studyPlanId, DayRequestDTO dayRequestDTO){
         StudyPlans studyPlan = studyPlanRepository.findById(studyPlanId)
                 .orElseThrow(() -> new RuntimeException("Study plan not found."));
@@ -85,6 +86,7 @@ public class LessonsService {
         }else{
             throw new RuntimeException("Null input. Please write some text.");
         }
+        day.setCompleted(false);
         day.setStudyPlan(studyPlan);
         Days savedDay = daysRepository.save(day);
         return savedDay.getId();

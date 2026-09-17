@@ -38,7 +38,7 @@ public class OpenAssignmentAndStudyPlan {
 //
 //        if (!Boolean.TRUE.equals(day.getCompleted())) {
 //            day.setCompleted(true);
-//            daysRepository.save(day);
+//            daysRepository.'save(day);
 //        }
 //
 //        List<Days> totalDays = assignmentStudent.getAssignment().getStudyPlan().getDays();
