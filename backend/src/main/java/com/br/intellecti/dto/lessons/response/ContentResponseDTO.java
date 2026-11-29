@@ -6,5 +6,6 @@ public record ContentResponseDTO(
         UUID id,
         String title,
         String content,
-        Integer orderIndex) {
+        Integer orderIndex,
+        QuestionResponseDTO question) {
 }

@@ -23,6 +23,13 @@ export interface StudyPlanResponse {
       title?: string;
       content?: string;
       orderIndex?: number;
+      question?: {
+        id: string;
+        statement?: string;
+        correctAnswer?: string | null;
+        explanation?: string | null;
+        points?: number;
+      } | null;
     }>;
   }>;
 }
@@ -94,4 +101,51 @@ export async function deleteStudyPlan(studyPlanId: string): Promise<void> {
     method: 'DELETE',
     errorMessage: 'Não foi possível excluir o plano.',
   });
+}
+
+export interface QuestionPayload {
+  statement: string;
+  correctAnswer: string;
+  explanation?: string;
+  points: number;
+}
+
+export interface QuestionResponse extends QuestionPayload {
+  id: string;
+}
+
+export function updateStudyPlan(studyPlanId: string, payload: StudyPlanRequest): Promise<StudyPlanResponse> {
+  return apiRequest<StudyPlanResponse>(`/lessons/study-plan/${studyPlanId}`, {
+    method: 'PUT',
+    body: payload,
+    errorMessage: 'Não foi possível salvar o plano.',
+  });
+}
+
+export async function updateDay(dayId: string, payload: DayRequest): Promise<void> {
+  await apiRequest(`/lessons/day/${dayId}`, { method: 'PUT', body: payload, errorMessage: 'Não foi possível salvar o dia.' });
+}
+
+export async function deleteDay(dayId: string): Promise<void> {
+  await apiRequest(`/lessons/day/${dayId}`, { method: 'DELETE', errorMessage: 'Não foi possível remover o dia.' });
+}
+
+export async function updateContent(contentId: string, payload: ContentRequest): Promise<void> {
+  await apiRequest(`/lessons/content/${contentId}`, { method: 'PUT', body: payload, errorMessage: 'Não foi possível salvar o conteúdo.' });
+}
+
+export async function deleteContent(contentId: string): Promise<void> {
+  await apiRequest(`/lessons/content/${contentId}`, { method: 'DELETE', errorMessage: 'Não foi possível remover o conteúdo.' });
+}
+
+export function saveQuestion(contentId: string, payload: QuestionPayload): Promise<QuestionResponse> {
+  return apiRequest<QuestionResponse>(`/lessons/content/${contentId}/question`, {
+    method: 'PUT',
+    body: payload,
+    errorMessage: 'Não foi possível salvar a questão.',
+  });
+}
+
+export async function deleteQuestion(contentId: string): Promise<void> {
+  await apiRequest(`/lessons/content/${contentId}/question`, { method: 'DELETE', errorMessage: 'Não foi possível remover a questão.' });
 }

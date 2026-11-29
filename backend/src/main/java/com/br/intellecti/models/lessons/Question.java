@@ -17,6 +17,9 @@ public class Question {
     private Contents contents;
 
     @Column(columnDefinition = "TEXT")
+    private String statement;
+
+    @Column(columnDefinition = "TEXT")
     private String correctAnswer;
 
     @Column(columnDefinition = "TEXT")
@@ -38,6 +41,14 @@ public class Question {
 
     public void setContents(Contents contents) {
         this.contents = contents;
+    }
+
+    public String getStatement() {
+        return statement;
+    }
+
+    public void setStatement(String statement) {
+        this.statement = statement;
     }
 
     public String getCorrectAnswer() {

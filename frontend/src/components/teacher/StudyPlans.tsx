@@ -15,6 +15,7 @@ import {
   fetchStudyPlans, 
   type StudyPlanResponse 
 } from '../../services/lessonService';
+import { StudyPlanEditor } from './StudyPlanEditor';
 
 const contentTypeConfig = {
   lesson: { icon: FileText, color: '#1E88E5', bg: '#EFF6FF', label: 'Lesson' },
@@ -56,6 +57,7 @@ export function StudyPlans({ currentView, navigate }: NavigationProps) {
   // Estado para armazenar o UUID (string) do plano a ser deletado
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [editor, setEditor] = useState<{ id: string; readOnly: boolean } | null>(null);
 
   const [editingContent, setEditingContent] = useState<{ dayId: number; contentId: number } | null>(null);
   const [editingText, setEditingText] = useState('');
@@ -510,7 +512,6 @@ export function StudyPlans({ currentView, navigate }: NavigationProps) {
           const status = (plan.studyPlanStatus || 'draft').toLowerCase();
           const s = statusColors[status] || statusColors.draft;
           const dayCount = plan.days?.length ?? 0;
-          const progress = status === 'published' ? 100 : 45;
           return (
             <motion.div
               key={plan.id || plan.title}
@@ -551,31 +552,21 @@ export function StudyPlans({ currentView, navigate }: NavigationProps) {
                 </div>
               )}
 
-              {/* Progress */}
-              <div className="mb-4">
-                <div className="flex justify-between text-xs mb-1.5">
-                  <span className="text-[#6B7280]">Progress</span>
-                  <span style={{fontWeight: 600, color: '#111827'}}>{progress}%</span>
-                </div>
-                <div className="w-full bg-gray-100 rounded-full h-2">
-                  <div
-                    className="h-2 rounded-full transition-all"
-                    style={{
-                      width: `${progress}%`,
-                      background: progress === 100 ? '#22C55E' : 'linear-gradient(90deg, #1E88E5, #42A5F5)'
-                    }}
-                  />
-                </div>
+              <div className="mb-4 text-xs text-[#6B7280]">
+                {(plan.days ?? []).reduce((total, d) => total + (d.contents?.length ?? 0), 0)} conteúdos ·{' '}
+                {(plan.days ?? []).reduce((total, d) => total + (d.contents ?? []).filter((c) => c.question).length, 0)} questões de fixação
               </div>
 
               <div className="flex items-center gap-2">
                 <button
+                  onClick={() => setEditor({ id: plan.id, readOnly: true })}
                   className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs border border-gray-200 hover:bg-gray-50 transition-colors"
                   style={{color: '#6B7280', fontWeight: 500}}
                 >
                   <Eye className="w-3.5 h-3.5"/> View
                 </button>
                 <button
+                  onClick={() => setEditor({ id: plan.id, readOnly: false })}
                   className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs border border-gray-200 hover:bg-gray-50 transition-colors"
                   style={{color: '#1E88E5', fontWeight: 500}}
                 >
@@ -654,6 +645,15 @@ export function StudyPlans({ currentView, navigate }: NavigationProps) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {editor && (
+        <StudyPlanEditor
+          planId={editor.id}
+          readOnly={editor.readOnly}
+          onClose={() => setEditor(null)}
+          onChanged={() => void loadPlans()}
+        />
+      )}
 
       {/* Delete confirmation dialog */}
       <AnimatePresence>

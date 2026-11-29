@@ -3,6 +3,8 @@ package com.br.intellecti.controller;
 import com.br.intellecti.config.springSecurity.JWTUserData;
 import com.br.intellecti.dto.lessons.request.ContentRequestDTO;
 import com.br.intellecti.dto.lessons.request.DayRequestDTO;
+import com.br.intellecti.dto.lessons.request.QuestionRequestDTO;
+import com.br.intellecti.dto.lessons.response.QuestionResponseDTO;
 import com.br.intellecti.dto.lessons.request.StudyPlanRequestDTO;
 import com.br.intellecti.dto.lessons.response.StudyPlanResponseDTO;
 import com.br.intellecti.service.LessonsService;
@@ -85,6 +87,60 @@ public class LessonsController {
     public ResponseEntity<Void> deleteStudyPlan(@PathVariable UUID studyPlanId,
                                                 @AuthenticationPrincipal JWTUserData user) {
         lessonsService.deleteStudyPlan(studyPlanId, user.username());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/study-plan/{studyPlanId}")
+    @Operation(summary = "Edita título, descrição e status do plano")
+    public StudyPlanResponseDTO updateStudyPlan(@PathVariable UUID studyPlanId,
+                                                @Valid @RequestBody StudyPlanRequestDTO dto,
+                                                @AuthenticationPrincipal JWTUserData user) {
+        return lessonsService.updateStudyPlan(studyPlanId, dto, user.username());
+    }
+
+    @PutMapping("/day/{dayId}")
+    @Operation(summary = "Edita um dia do plano")
+    public ResponseEntity<Void> updateDay(@PathVariable UUID dayId, @Valid @RequestBody DayRequestDTO dto,
+                                          @AuthenticationPrincipal JWTUserData user) {
+        lessonsService.updateDay(dayId, dto, user.username());
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/day/{dayId}")
+    @Operation(summary = "Remove um dia e seus conteúdos")
+    public ResponseEntity<Void> deleteDay(@PathVariable UUID dayId, @AuthenticationPrincipal JWTUserData user) {
+        lessonsService.deleteDay(dayId, user.username());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/content/{contentId}")
+    @Operation(summary = "Edita um conteúdo")
+    public ResponseEntity<Void> updateContent(@PathVariable UUID contentId, @Valid @RequestBody ContentRequestDTO dto,
+                                              @AuthenticationPrincipal JWTUserData user) {
+        lessonsService.updateContent(contentId, dto, user.username());
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/content/{contentId}")
+    @Operation(summary = "Remove um conteúdo")
+    public ResponseEntity<Void> deleteContent(@PathVariable UUID contentId,
+                                              @AuthenticationPrincipal JWTUserData user) {
+        lessonsService.deleteContent(contentId, user.username());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/content/{contentId}/question")
+    @Operation(summary = "Cria ou substitui a questão de fixação do conteúdo")
+    public QuestionResponseDTO saveQuestion(@PathVariable UUID contentId, @Valid @RequestBody QuestionRequestDTO dto,
+                                            @AuthenticationPrincipal JWTUserData user) {
+        return lessonsService.saveQuestion(contentId, dto, user.username());
+    }
+
+    @DeleteMapping("/content/{contentId}/question")
+    @Operation(summary = "Remove a questão de fixação do conteúdo")
+    public ResponseEntity<Void> deleteQuestion(@PathVariable UUID contentId,
+                                               @AuthenticationPrincipal JWTUserData user) {
+        lessonsService.deleteQuestion(contentId, user.username());
         return ResponseEntity.noContent().build();
     }
 }
