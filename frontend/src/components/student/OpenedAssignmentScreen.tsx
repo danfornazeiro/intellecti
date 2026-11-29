@@ -3,13 +3,13 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronRight,
-  FileText,
   Loader2,
   AlertCircle,
   User,
 } from 'lucide-react';
 import type { AppView, NavigationProps } from '../../App';
-import { fetchOpenedStudentAssignment, type OpenedStudyPlanResponseDTO, type StudyPlanResponseDTO } from '../../services/StudentAssignmentService';
+import { fetchOpenedStudentAssignment, type AssignmentProgressDTO, type OpenedStudyPlanResponseDTO, type StudyPlanResponseDTO } from '../../services/StudentAssignmentService';
+import { ContentCard } from './ContentCard';
 
 interface OpenedAssignmentScreenProps extends NavigationProps {
   assignmentId?: string;
@@ -19,6 +19,8 @@ export function OpenedAssignmentScreen({ navigate, assignmentId, params }: Opene
   const currentAssignmentId = assignmentId || (params?.assignmentId as string);
 
   const [data, setData] = useState<StudyPlanResponseDTO | null>(null);
+  const [progress, setProgress] = useState<AssignmentProgressDTO | null>(null);
+  const [dueDate, setDueDate] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedDayId, setSelectedDayId] = useState<string | null>(null);
@@ -39,6 +41,8 @@ export function OpenedAssignmentScreen({ navigate, assignmentId, params }: Opene
 
         const result: OpenedStudyPlanResponseDTO = await fetchOpenedStudentAssignment(currentAssignmentId);
         setData(result.studyPlanResponseDTO);
+        setProgress(result.progress);
+        setDueDate(result.dueDate);
         setSelectedDayId(result.studyPlanResponseDTO.days?.[0]?.id ?? null);
       } catch (err: unknown) {
         if (err instanceof Error) {
@@ -135,6 +139,24 @@ export function OpenedAssignmentScreen({ navigate, assignmentId, params }: Opene
           <h1 className="text-2xl font-extrabold text-[#111827] mb-2">{data.title}</h1>
           <p className="text-sm text-[#6B7280] leading-relaxed">{data.description}</p>
         </div>
+
+        {progress && (
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap justify-between gap-2 text-xs text-[#6B7280]">
+              <span>{progress.completedContents} de {progress.totalContents} conteúdos concluídos · {progress.points} pts</span>
+              <span className="font-bold text-[#1E88E5]">{progress.percentage}%</span>
+            </div>
+            <div className="w-full bg-gray-100 rounded-full h-2">
+              <div className="h-2 rounded-full transition-all duration-500"
+                   style={{ width: `${progress.percentage}%`, background: progress.completed ? '#22C55E' : 'linear-gradient(90deg, #1E88E5, #42A5F5)' }} />
+            </div>
+            {dueDate && (
+              <div className="text-xs text-[#6B7280]">
+                Prazo: <strong className="text-gray-700">{new Date(`${dueDate}T00:00:00`).toLocaleDateString('pt-BR')}</strong>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
@@ -155,7 +177,12 @@ export function OpenedAssignmentScreen({ navigate, assignmentId, params }: Opene
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div>
-                        <div className="text-sm font-semibold">Dia {day.number}</div>
+                        <div className="text-sm font-semibold flex items-center gap-1.5">
+                          Dia {day.number}
+                          {day.contents.length > 0 && day.contents.every((c) => progress?.contents.find((p) => p.contentId === c.id)?.completed) && (
+                            <CheckCircle2 className="w-4 h-4 text-[#22C55E]" />
+                          )}
+                        </div>
                         <div className="text-xs text-[#6B7280] mt-1">{day.title}</div>
                       </div>
                       <div className="flex items-center justify-center w-8 h-8 rounded-2xl bg-white border border-gray-200 text-[#6B7280]">
@@ -200,21 +227,16 @@ export function OpenedAssignmentScreen({ navigate, assignmentId, params }: Opene
 
             {selectedDay.contents.length > 0 ? (
               <div className="space-y-4 mt-5">
-                {selectedDay.contents
+                {[...selectedDay.contents]
                   .sort((a, b) => a.orderIndex - b.orderIndex)
                   .map((content) => (
-                    <div key={content.id} className="bg-[#F8FAFC] rounded-3xl p-4 border border-gray-100">
-                      <div className="flex items-center justify-between gap-3 mb-3">
-                        <div>
-                          <h3 className="text-base font-semibold text-[#111827]">{content.title}</h3>
-                          <p className="text-xs text-[#6B7280]">Leitura {content.orderIndex}</p>
-                        </div>
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E88E5]">
-                          <FileText className="w-4 h-4" /> Conteúdo
-                        </span>
-                      </div>
-                      <div className="text-sm text-[#374151] leading-relaxed whitespace-pre-wrap">{content.content}</div>
-                    </div>
+                    <ContentCard
+                      key={content.id}
+                      assignmentId={currentAssignmentId}
+                      content={content}
+                      progress={progress?.contents.find((item) => item.contentId === content.id)}
+                      onProgress={setProgress}
+                    />
                   ))}
               </div>
             ) : (

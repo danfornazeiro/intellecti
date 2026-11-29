@@ -47,3 +47,21 @@ export function fetchAssignments(): Promise<AssignmentResponse[]> {
     errorMessage: 'Não foi possível carregar as atribuições.',
   });
 }
+
+export interface StudentAssignmentProgress {
+  assignmentStudentId: string;
+  studentId: string;
+  username: string;
+  firstName: string;
+  lastName: string;
+  percentage: number;
+  completed: boolean;
+  completedAt: string | null;
+  grade: number | null;
+}
+
+export function fetchAssignmentProgress(assignmentId: string): Promise<StudentAssignmentProgress[]> {
+  return apiRequest<StudentAssignmentProgress[]>(`/assignment/${assignmentId}/progress`, {
+    errorMessage: 'Não foi possível carregar o progresso dos alunos.',
+  });
+}

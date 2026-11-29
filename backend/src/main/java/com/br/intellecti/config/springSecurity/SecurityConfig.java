@@ -49,7 +49,8 @@ public class SecurityConfig {
                         .requestMatchers("/error").permitAll()
                         // Professor
                         .requestMatchers("/api/lessons/**").hasRole(TEACHER)
-                        .requestMatchers("/api/assignment/create", "/api/assignment/get-all").hasRole(TEACHER)
+                        .requestMatchers("/api/assignment/create", "/api/assignment/get-all",
+                                "/api/assignment/*/progress").hasRole(TEACHER)
                         .requestMatchers("/api/student/get-all").hasRole(TEACHER)
                         .requestMatchers("/api/me/teacher").hasRole(TEACHER)
                         // Aluno

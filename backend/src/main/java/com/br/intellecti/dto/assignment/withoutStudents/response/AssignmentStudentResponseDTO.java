@@ -8,6 +8,8 @@ public record AssignmentStudentResponseDTO(
         String studyPlanTitle,
         LocalDate availableAt,
         LocalDate dueDate,
-        Double percentage
+        Double percentage,
+        Boolean completed,
+        Double grade
 ) {
 }

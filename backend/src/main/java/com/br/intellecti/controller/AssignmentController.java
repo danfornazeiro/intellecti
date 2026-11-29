@@ -4,7 +4,9 @@ import com.br.intellecti.config.springSecurity.JWTUserData;
 import com.br.intellecti.dto.assignment.OpenedStudyPlanResponseDTO;
 import com.br.intellecti.dto.assignment.withStudents.request.AssignmentRequestDTO;
 import com.br.intellecti.dto.assignment.withStudents.response.AssignmentResponseDTO;
+import com.br.intellecti.dto.progress.StudentAssignmentProgressDTO;
 import com.br.intellecti.service.AssignmentService;
+import com.br.intellecti.service.StudentProgressService;
 import com.br.intellecti.service.OpenAssignmentAndStudyPlan;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,11 +25,21 @@ public class AssignmentController {
 
     private final AssignmentService assignmentService;
     private final OpenAssignmentAndStudyPlan openAssignmentAndStudyPlan;
+    private final StudentProgressService progressService;
 
     public AssignmentController(AssignmentService assignmentService,
-                                OpenAssignmentAndStudyPlan openAssignmentAndStudyPlan) {
+                                OpenAssignmentAndStudyPlan openAssignmentAndStudyPlan,
+                                StudentProgressService progressService) {
         this.assignmentService = assignmentService;
         this.openAssignmentAndStudyPlan = openAssignmentAndStudyPlan;
+        this.progressService = progressService;
+    }
+
+    @GetMapping("/{assignmentId}/progress")
+    @Operation(summary = "Professor acompanha o progresso e a nota de cada aluno na atribuição")
+    public List<StudentAssignmentProgressDTO> assignmentProgress(@PathVariable UUID assignmentId,
+                                                                 @AuthenticationPrincipal JWTUserData user) {
+        return progressService.getAssignmentProgressForTeacher(assignmentId, user.username());
     }
 
     @PostMapping("/create")

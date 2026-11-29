@@ -6,6 +6,14 @@ export interface AssignmentStudentResponseDTO {
   availableAt: string; // YYYY-MM-DD
   dueDate: string;
   percentage: number;
+  completed?: boolean;
+  grade?: number | null;
+}
+
+export interface QuestionDTO {
+  id: string;
+  statement: string;
+  points: number;
 }
 
 export interface ContentDTO {
@@ -13,6 +21,7 @@ export interface ContentDTO {
   title: string;
   content: string;
   orderIndex: number;
+  question?: QuestionDTO | null;
 }
 
 export interface DayDTO {
@@ -40,8 +49,39 @@ export interface StudyPlanResponseDTO {
   days: DayDTO[];
 }
 
+export interface ContentProgressDTO {
+  contentId: string;
+  completed: boolean;
+  completedAt: string | null;
+  answer: string | null;
+  correct: boolean | null;
+  pointsEarned: number;
+}
+
+export interface AssignmentProgressDTO {
+  assignmentStudentId: string;
+  percentage: number;
+  completed: boolean;
+  completedAt: string | null;
+  totalContents: number;
+  completedContents: number;
+  points: number;
+  contents: ContentProgressDTO[];
+}
+
+export interface AnswerResultDTO {
+  correct: boolean;
+  correctAnswer: string;
+  explanation: string | null;
+  pointsEarned: number;
+  progress: AssignmentProgressDTO;
+}
+
 export interface OpenedStudyPlanResponseDTO {
   studyPlanResponseDTO: StudyPlanResponseDTO;
+  progress: AssignmentProgressDTO;
+  availableAt: string;
+  dueDate: string;
 }
 
 export function fetchStudentAssignments(): Promise<AssignmentStudentResponseDTO[]> {
@@ -53,5 +93,20 @@ export function fetchStudentAssignments(): Promise<AssignmentStudentResponseDTO[
 export function fetchOpenedStudentAssignment(studyAssignmentId: string): Promise<OpenedStudyPlanResponseDTO> {
   return apiRequest<OpenedStudyPlanResponseDTO>(`/assignment/open/${studyAssignmentId}`, {
     errorMessage: 'Não foi possível carregar os detalhes desta tarefa.',
+  });
+}
+
+export function setContentCompleted(assignmentId: string, contentId: string, completed: boolean): Promise<AssignmentProgressDTO> {
+  return apiRequest<AssignmentProgressDTO>(`/student-assignment/${assignmentId}/contents/${contentId}/complete`, {
+    method: completed ? 'POST' : 'DELETE',
+    errorMessage: 'Não foi possível atualizar o progresso.',
+  });
+}
+
+export function answerContentQuestion(assignmentId: string, contentId: string, answer: string): Promise<AnswerResultDTO> {
+  return apiRequest<AnswerResultDTO>(`/student-assignment/${assignmentId}/contents/${contentId}/answer`, {
+    method: 'POST',
+    body: { answer },
+    errorMessage: 'Não foi possível enviar a resposta.',
   });
 }

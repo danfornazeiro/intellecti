@@ -7,7 +7,9 @@ import {
   createAssignment, 
   fetchAllStudents, 
   fetchAssignments, 
-  type StudentResponse 
+  type StudentResponse,
+  fetchAssignmentProgress,
+  type StudentAssignmentProgress,
 } from '../../services/assignmentService';
 import { fetchStudyPlans, type StudyPlanResponse } from '../../services/lessonService';
 
@@ -40,7 +42,7 @@ const formatDateToBR = (dateStr: string): string => {
   return `${day}/${month}/${year}`;
 };
 
-export function Assignments({ navigate }: NavigationProps) {
+export function Assignments(_props: NavigationProps) {
   const [showCreate, setShowCreate] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('all');
@@ -48,6 +50,8 @@ export function Assignments({ navigate }: NavigationProps) {
   
   // Estado que guardará as tarefas vindas do seu banco
   const [assignmentsList, setAssignmentsList] = useState<AssignmentResponse[]>([]);
+  const [progressByAssignment, setProgressByAssignment] = useState<Record<string, StudentAssignmentProgress[]>>({});
+  const [expandedAssignment, setExpandedAssignment] = useState<string | null>(null);
   const [isLoadingAssignments, setIsLoadingAssignments] = useState(false);
 
   const [createForm, setCreateForm] = useState({
@@ -74,7 +78,22 @@ export function Assignments({ navigate }: NavigationProps) {
       // Só planos publicados podem ser atribuídos aos alunos.
       setAvailablePlans(plans.filter((plan) => (plan.studyPlanStatus || '').toUpperCase() === 'PUBLISHED'));
       setStudentsList(students);
-      setAssignmentsList(dbAssignments);
+      const progressEntries = await Promise.all(
+        dbAssignments.map(async (a) => [a.id, await fetchAssignmentProgress(a.id).catch(() => [])] as const)
+      );
+      const progressMap = Object.fromEntries(progressEntries);
+      setProgressByAssignment(progressMap);
+      setAssignmentsList(dbAssignments.map((a) => {
+        const rows = progressMap[a.id] ?? [];
+        const avg = (values: number[]) => (values.length ? Math.round(values.reduce((x, y) => x + y, 0) / values.length) : 0);
+        const today = new Date().toISOString().slice(0, 10);
+        return {
+          ...a,
+          status: a.availableAt > today ? 'upcoming' : 'active',
+          completionRate: avg(rows.map((r) => r.percentage ?? 0)),
+          avgGrade: avg(rows.map((r) => r.grade ?? 0)),
+        };
+      }));
     } catch (error) {
       console.error(error);
       toast.error('Erro ao carregar os dados do servidor.');
@@ -235,7 +254,7 @@ export function Assignments({ navigate }: NavigationProps) {
                       <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5"/> {totalStudents} students</span>
                       <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5"/> Due {assignment.dueDate}</span>
                       {avgG > 0 && (
-                        <span className="flex items-center gap-1 text-[#22C55E]"><CheckCircle className="w-3.5 h-3.5"/> Avg {avgG}%</span>
+                        <span className="flex items-center gap-1 text-[#22C55E]"><CheckCircle className="w-3.5 h-3.5"/> Média {avgG} pts</span>
                       )}
                     </div>
                   </div>
@@ -266,14 +285,34 @@ export function Assignments({ navigate }: NavigationProps) {
                     </div>
 
                     <button
-                      onClick={() => navigate('teacher/students')}
+                      onClick={() => setExpandedAssignment(expandedAssignment === assignment.id ? null : assignment.id)}
                       className="px-3 py-2 rounded-xl text-xs border border-gray-200 hover:bg-[#EFF6FF] hover:border-[#1E88E5] hover:text-[#1E88E5] transition-all"
                       style={{fontWeight: 500, color: '#6B7280'}}
                     >
-                      View Details
+                      {expandedAssignment === assignment.id ? 'Ocultar progresso' : 'Ver progresso'}
                     </button>
                   </div>
                 </div>
+
+                {expandedAssignment === assignment.id && (
+                  <div className="mt-4 border-t border-gray-100 pt-3 space-y-2">
+                    {(progressByAssignment[assignment.id] ?? []).map((row) => (
+                      <div key={row.assignmentStudentId} className="flex items-center gap-3 text-sm">
+                        <div className="w-40 truncate text-[#111827]" style={{fontWeight: 500}}>
+                          {[row.firstName, row.lastName].filter(Boolean).join(' ') || row.username}
+                        </div>
+                        <div className="flex-1 bg-gray-100 rounded-full h-2">
+                          <div className="h-2 rounded-full" style={{ width: `${row.percentage}%`, background: row.completed ? '#22C55E' : '#1E88E5' }} />
+                        </div>
+                        <div className="w-14 text-right text-xs text-[#6B7280]">{row.percentage}%</div>
+                        <div className="w-16 text-right text-xs" style={{color: '#B45309', fontWeight: 600}}>{row.grade ?? 0} pts</div>
+                      </div>
+                    ))}
+                    {(progressByAssignment[assignment.id] ?? []).length === 0 && (
+                      <div className="text-xs text-[#6B7280]">Nenhum aluno nesta atribuição.</div>
+                    )}
+                  </div>
+                )}
               </motion.div>
             );
           })}
