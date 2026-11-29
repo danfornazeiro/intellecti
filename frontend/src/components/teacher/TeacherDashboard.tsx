@@ -1,342 +1,164 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Users, BookOpen, ClipboardList, TrendingUp, ArrowRight, Flame, Star } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  AreaChart, Area
-} from 'recharts';
+  BookOpen, CheckCircle2, ClipboardList, Clock, FolderOpen, Star, TrendingUp, Users,
+  type LucideIcon,
+} from 'lucide-react';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { toast } from 'sonner';
 import type { NavigationProps } from '../../App';
-import { countMyStudyPlans, fetchStudyPlans } from '../../services/lessonService';
 import { THEME_COLORS } from '../../constants/theme';
-import { fetchAllStudents, type StudentResponse } from '../../services/assignmentService';
+import { fetchTeacherOverview, formatDate, type TeacherOverviewDTO } from '../../services/activityService';
+import { SkeletonBlock, StatsSkeleton } from '../shared/Skeletons';
+import { errorText } from '../shared/activityUi';
 
-const completionData = [
-  { month: 'Jan', completed: 65, assigned: 80 },
-  { month: 'Feb', completed: 72, assigned: 85 },
-  { month: 'Mar', completed: 88, assigned: 95 },
-  { month: 'Apr', completed: 76, assigned: 90 },
-  { month: 'May', completed: 91, assigned: 100 },
-  { month: 'Jun', completed: 84, assigned: 92 },
-  { month: 'Jul', completed: 95, assigned: 105 },
-];
-
-const gradeData = [
-  { month: 'Jan', avg: 72 },
-  { month: 'Feb', avg: 75 },
-  { month: 'Mar', avg: 80 },
-  { month: 'Apr', avg: 78 },
-  { month: 'May', avg: 85 },
-  { month: 'Jun', avg: 83 },
-  { month: 'Jul', avg: 88 },
-];
-
-const recentActivity = [
-  { id: 1, student: 'Alex Johnson', action: 'Completed Quiz: Present Perfect', time: '5 min ago', type: 'quiz', score: 92 },
-  { id: 2, student: 'Maria Garcia', action: 'Submitted Assignment: Reading 3', time: '18 min ago', type: 'assignment', score: 87 },
-  { id: 3, student: 'David Chen', action: 'Completed Lesson: Past Tense', time: '32 min ago', type: 'lesson', score: null },
-  { id: 4, student: 'Emma Wilson', action: 'Started Plan: Business English', time: '1 hr ago', type: 'plan', score: null },
-  { id: 5, student: 'James Brown', action: 'Completed Exercise: Vocabulary B2', time: '2 hr ago', type: 'exercise', score: 78 },
-];
-
-const upcomingAssignments = [
-  { id: 1, name: 'Grammar Fundamentals', students: 24, due: 'Tomorrow', status: 'active', progress: 68 },
-  { id: 2, name: 'Business Writing', students: 18, due: 'Jul 17', status: 'active', progress: 45 },
-  { id: 3, name: 'Pronunciation Basics', students: 32, due: 'Jul 20', status: 'draft', progress: 0 },
-];
-
-const topStudents = [
-  { name: 'Alex Johnson', grade: 'A+', score: 98, streak: 14 },
-  { name: 'Maria Garcia', grade: 'A', score: 95, streak: 10 },
-  { name: 'Emma Wilson', grade: 'A', score: 93, streak: 7 },
-];
-
-interface StatCardProps {
-  icon: React.ElementType;
-  label: string;
-  value: string | number;
-  change: string;
-  positive: boolean;
-  color: string;
-  bg: string;
-}
-
-function StatCard({ icon: Icon, label, value, change, positive, color, bg }: StatCardProps) {
+export function StatCard({ icon: Icon, label, value, hint, color, bg }: {
+  icon: LucideIcon; label: string; value: string | number; hint?: string; color: string; bg: string;
+}) {
   return (
-    <div className="bg-white rounded-2xl p-5 shadow-[0_2px_16px_rgba(0,0,0,0.06)] border border-gray-50 hover:shadow-[0_4px_24px_rgba(0,0,0,0.1)] transition-shadow">
-      <div className="flex items-start justify-between mb-4">
-        <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{background: bg}}>
-          <Icon className="w-5 h-5" style={{color}}/>
-        </div>
-        <span
-          className="text-xs px-2 py-1 rounded-lg"
-          style={{
-            color: positive ? '#22C55E' : '#EF4444',
-            background: positive ? '#F0FDF4' : '#FEF2F2',
-            fontWeight: 600
-          }}
-        >
-          {change}
-        </span>
+    <div className="bg-white rounded-2xl p-4 lg:p-5 shadow-[0_2px_16px_rgba(0,0,0,0.06)] border border-gray-50">
+      <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style={{ background: bg }}>
+        <Icon className="w-5 h-5" style={{ color }} />
       </div>
-      <div className="text-2xl mb-1" style={{fontWeight: 700, color: '#111827'}}>{value}</div>
+      <div className="text-2xl mb-1" style={{ fontWeight: 700, color: '#111827' }}>{value}</div>
       <div className="text-sm text-[#6B7280]">{label}</div>
+      {hint && <div className="text-xs text-[#9CA3AF] mt-1">{hint}</div>}
     </div>
   );
 }
 
-export function TeacherDashboard({ navigate }: NavigationProps) {
-  const [studyPlanCount, setStudyPlanCount] = useState(0);
-  const [plansCount, setPlansCount] = useState(0);
-  const [loading, setLoading] = useState(true);
-
+export function useTeacherOverview() {
+  const [data, setData] = useState<TeacherOverviewDTO | null>(null);
   useEffect(() => {
-    const loadData = async () => {
-      try {
-        const [count, plans] = await Promise.all([countMyStudyPlans(), fetchStudyPlans()]);
-        setStudyPlanCount(count);
-        setPlansCount(plans.length);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    void loadData();
+    fetchTeacherOverview().then(setData).catch((e) => toast.error(errorText(e)));
   }, []);
+  return data;
+}
 
-  const [students, setStudents] = useState<StudentResponse[]>([]);
-
-
-  useEffect(() => {
- const getStudents = async () => {
-    try {
-      const studentsToCount = await fetchAllStudents();
-      setStudents(studentsToCount);
-    } catch (error) {
-      console.error("Erro ao carregar estudantes:", error);
-    }
-  };
-  void getStudents();
-  }, [])
-
+export function TeacherDashboard({ navigate }: NavigationProps) {
+  const go = useNavigate();
+  const data = useTeacherOverview();
   const username = useMemo(() => localStorage.getItem('username') || 'Professor', []);
+  const chart = data?.weeklySubmissions.map((w) => ({ week: formatDate(w.weekStart), Entregas: w.submissions, Corrigidas: w.graded })) ?? [];
 
   return (
     <div className="p-4 lg:p-6 max-w-7xl mx-auto space-y-6">
-      {/* Welcome header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl lg:text-2xl" style={{fontWeight: 700, color: '#111827'}}>
-            Hello, {username} 👋
-          </h1>
-          <p className="text-[#6B7280] text-sm mt-0.5">Aqui está o que está acontecendo com seus alunos hoje.</p>
+          <h1 className="text-xl lg:text-2xl" style={{ fontWeight: 700, color: '#111827' }}>Olá, {username} 👋</h1>
+          <p className="text-[#6B7280] text-sm mt-0.5">Aqui está o que está acontecendo com seus alunos.</p>
         </div>
-        <button
-          onClick={() => navigate('teacher/create-plan')}
-          className="hidden sm:flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm hover:opacity-90 transition-opacity"
-          style={{background: THEME_COLORS.primaryLight, fontWeight: 600, boxShadow: '0 8px 24px rgba(66,165,245,0.12)'}}
-        >
-          <BookOpen className="w-4 h-4"/>
-          New Study Plan
+        <button onClick={() => navigate('teacher/create-plan')}
+                className="hidden sm:flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm hover:opacity-90"
+                style={{ background: THEME_COLORS.primaryLight, fontWeight: 600 }}>
+          <BookOpen className="w-4 h-4" /> Novo plano de estudo
         </button>
       </div>
 
-      {/* Stat Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
-        <StatCard icon={Users} label="Total Students" value={students.length} change="+12%" positive={true} color="#1E88E5" bg="#EFF6FF"/>
-        <StatCard icon={BookOpen} label="Study Plans" value={loading ? '...' : String(studyPlanCount)} change="+2" positive={true} color="#42A5F5" bg="#F0F9FF"/>
-        <StatCard icon={ClipboardList} label="Assignments" value={String(plansCount)} change="+5" positive={true} color="#FFC107" bg="#FFFBEB"/>
-        <StatCard icon={TrendingUp} label="Completion Rate" value="78%" change="+3%" positive={true} color="#22C55E" bg="#F0FDF4"/>
+      {!data ? <StatsSkeleton /> : (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+          <StatCard icon={Users} label="Alunos" value={data.totalStudents} hint={`${data.studentsActiveThisWeek} acessaram esta semana`} color="#1E88E5" bg="#EFF6FF" />
+          <StatCard icon={BookOpen} label="Planos de estudo" value={data.studyPlans} hint={`${data.publishedStudyPlans} publicados`} color="#42A5F5" bg="#F0F9FF" />
+          <StatCard icon={ClipboardList} label="Atribuições" value={data.assignments} hint={`${data.activeAssignments} em andamento`} color="#F59E0B" bg="#FFFBEB" />
+          <StatCard icon={Clock} label="Aguardando correção" value={data.pendingGrading} hint={`${data.submissions} entregas no total`} color="#EF4444" bg="#FEF2F2" />
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <section className="lg:col-span-2 bg-white rounded-2xl p-5 border border-gray-50 shadow-[0_2px_16px_rgba(0,0,0,0.06)]">
+          <h2 className="text-base font-semibold text-[#111827]">Entregas de atividades</h2>
+          <p className="text-xs text-[#6B7280] mb-3">Últimas 8 semanas</p>
+          {!data ? <SkeletonBlock className="h-56" /> : (
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chart}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" vertical={false} />
+                  <XAxis dataKey="week" tick={{ fontSize: 11, fill: '#9CA3AF' }} axisLine={false} tickLine={false} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#9CA3AF' }} axisLine={false} tickLine={false} width={28} />
+                  <Tooltip />
+                  <Bar dataKey="Entregas" fill="#DBEAFE" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="Corrigidas" fill="#1E88E5" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </section>
+
+        <section className="bg-white rounded-2xl p-5 border border-gray-50 shadow-[0_2px_16px_rgba(0,0,0,0.06)]">
+          <h2 className="text-base font-semibold text-[#111827] flex items-center gap-2"><Star className="w-4 h-4 text-[#F59E0B]" /> Melhores alunos</h2>
+          <p className="text-xs text-[#6B7280] mb-3">Por pontos</p>
+          {!data ? <div className="space-y-2">{[0, 1, 2].map((i) => <SkeletonBlock key={i} className="h-9" />)}</div>
+            : data.topStudents.length === 0 ? <p className="text-sm text-[#9CA3AF]">Nenhum aluno ainda.</p> : (
+              <ol className="space-y-2">
+                {data.topStudents.map((s) => (
+                  <li key={s.studentId} className="flex items-center gap-3 text-sm">
+                    <span className="w-6 text-[#6B7280] font-bold">{s.rank}º</span>
+                    <span className="flex-1 truncate text-[#111827]">{[s.firstName, s.lastName].filter(Boolean).join(' ') || s.username}</span>
+                    <span className="text-xs text-[#6B7280]">🔥 {s.streak}d</span>
+                    <span className="font-bold text-[#B45309]">{s.totalPoints}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+        </section>
       </div>
 
-      {/* Charts row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Assignment Completion Chart */}
-        <div className="lg:col-span-2 bg-white rounded-2xl p-5 shadow-[0_2px_16px_rgba(0,0,0,0.06)] border border-gray-50">
-          <div className="flex items-center justify-between mb-5">
-            <div>
-              <h3 className="text-base" style={{fontWeight: 600, color: '#111827'}}>Assignment Completion</h3>
-              <p className="text-sm text-[#6B7280]">Assigned vs completed this year</p>
-            </div>
-            <div className="flex items-center gap-3 text-xs">
-              <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-sm" style={{background: '#1E88E5'}}/><span className="text-[#6B7280]">Completed</span></div>
-              <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-sm" style={{background: '#E3F2FD'}}/><span className="text-[#6B7280]">Assigned</span></div>
-            </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <section className="bg-white rounded-2xl p-5 border border-gray-50 shadow-[0_2px_16px_rgba(0,0,0,0.06)]">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-base font-semibold text-[#111827]">Entregas recentes</h2>
+            <button onClick={() => go('/teacher/activities')} className="text-sm text-[#1E88E5] font-semibold">Atividades</button>
           </div>
-          <ResponsiveContainer width="100%" height={180}>
-            <BarChart data={completionData} barGap={4} barCategoryGap="30%">
-              <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" vertical={false}/>
-              <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#9CA3AF' }} axisLine={false} tickLine={false}/>
-              <YAxis tick={{ fontSize: 12, fill: '#9CA3AF' }} axisLine={false} tickLine={false} width={30}/>
-              <Tooltip
-                contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 8px 32px rgba(0,0,0,0.12)', fontSize: '12px' }}
-                cursor={{ fill: '#F8FAFC' }}
-              />
-              <Bar dataKey="assigned" fill="#E3F2FD" radius={[4, 4, 0, 0]} name="Assigned"/>
-              <Bar dataKey="completed" fill="#1E88E5" radius={[4, 4, 0, 0]} name="Completed"/>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+          {!data ? <div className="space-y-2">{[0, 1, 2].map((i) => <SkeletonBlock key={i} className="h-12" />)}</div>
+            : data.recentSubmissions.length === 0 ? <p className="text-sm text-[#9CA3AF]">Nenhuma entrega ainda.</p> : (
+              <ul className="divide-y divide-gray-100">
+                {data.recentSubmissions.map((s) => (
+                  <li key={s.id}>
+                    <button onClick={() => go(`/teacher/activities/${s.topicId}`)} className="w-full text-left py-2.5 flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm font-bold" style={{ background: '#1E88E5' }}>
+                        {(s.studentName || '?')[0]}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-semibold text-[#111827] truncate">{s.studentName}</div>
+                        <div className="text-xs text-[#6B7280] truncate">{s.activityTitle}</div>
+                      </div>
+                      {s.status === 'GRADED'
+                        ? <span className="text-xs font-semibold text-[#16A34A] inline-flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" />{s.score}/{s.maxScore}</span>
+                        : <span className="text-xs font-semibold text-[#B45309]">Corrigir</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+        </section>
 
-        {/* Average grade trend */}
-        <div className="bg-white rounded-2xl p-5 shadow-[0_2px_16px_rgba(0,0,0,0.06)] border border-gray-50">
-          <div className="mb-5">
-            <h3 className="text-base" style={{fontWeight: 600, color: '#111827'}}>Avg. Grade Trend</h3>
-            <p className="text-sm text-[#6B7280]">Class average over time</p>
+        <section className="bg-white rounded-2xl p-5 border border-gray-50 shadow-[0_2px_16px_rgba(0,0,0,0.06)]">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-base font-semibold text-[#111827] flex items-center gap-2"><TrendingUp className="w-4 h-4 text-[#1E88E5]" /> Atribuições</h2>
+            <button onClick={() => go('/teacher/assignments')} className="text-sm text-[#1E88E5] font-semibold">Ver todas</button>
           </div>
-          <div className="mb-3 flex items-end gap-2">
-            <span className="text-3xl" style={{fontWeight: 700, color: '#111827'}}>88%</span>
-            <span className="text-sm text-[#22C55E] mb-1" style={{fontWeight: 600}}>↑ 3.2%</span>
-          </div>
-          <ResponsiveContainer width="100%" height={140}>
-            <AreaChart data={gradeData}>
-              <defs>
-                <linearGradient id="gradeGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#1E88E5" stopOpacity={0.15}/>
-                  <stop offset="95%" stopColor="#1E88E5" stopOpacity={0}/>
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" vertical={false}/>
-              <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#9CA3AF' }} axisLine={false} tickLine={false}/>
-              <Tooltip
-                contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 8px 32px rgba(0,0,0,0.12)', fontSize: '12px' }}
-              />
-              <Area type="monotone" dataKey="avg" stroke="#1E88E5" strokeWidth={2.5} fill="url(#gradeGrad)" dot={false}/>
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
-
-      {/* Bottom row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Recent Activity */}
-        <div className="lg:col-span-2 bg-white rounded-2xl p-5 shadow-[0_2px_16px_rgba(0,0,0,0.06)] border border-gray-50">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base" style={{fontWeight: 600, color: '#111827'}}>Recent Activity</h3>
-            <button className="text-sm text-[#1E88E5]" style={{fontWeight: 500}}>View all</button>
-          </div>
-          <div className="space-y-3">
-            {recentActivity.map(activity => (
-              <div key={activity.id} className="flex items-center gap-3 py-2.5 border-b border-gray-50 last:border-0">
-                <div
-                  className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm flex-shrink-0"
-                  style={{
-                    background: activity.type === 'quiz' ? 'linear-gradient(135deg, #FFC107, #FF8F00)'
-                      : activity.type === 'assignment' ? 'linear-gradient(135deg, #1E88E5, #42A5F5)'
-                      : activity.type === 'lesson' ? 'linear-gradient(135deg, #22C55E, #16A34A)'
-                      : 'linear-gradient(135deg, #8B5CF6, #6D28D9)',
-                    fontWeight: 700
-                  }}
-                >
-                  {activity.student[0]}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm truncate" style={{fontWeight: 600, color: '#111827'}}>{activity.student}</div>
-                  <div className="text-xs text-[#6B7280] truncate">{activity.action}</div>
-                </div>
-                <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                  {activity.score !== null && (
-                    <span className="text-xs px-2 py-0.5 rounded-lg" style={{
-                      background: activity.score >= 90 ? '#F0FDF4' : activity.score >= 75 ? '#FFFBEB' : '#FEF2F2',
-                      color: activity.score >= 90 ? '#22C55E' : activity.score >= 75 ? '#F59E0B' : '#EF4444',
-                      fontWeight: 600
-                    }}>
-                      {activity.score}%
-                    </span>
-                  )}
-                  <span className="text-xs text-[#9CA3AF]">{activity.time}</span>
-                </div>
+          {!data ? <div className="space-y-2">{[0, 1, 2].map((i) => <SkeletonBlock key={i} className="h-10" />)}</div>
+            : data.assignmentProgress.length === 0 ? (
+              <div className="text-sm text-[#9CA3AF] space-y-2">
+                <p>Nenhuma atribuição ainda.</p>
+                <button onClick={() => go('/teacher/activities')} className="inline-flex items-center gap-1.5 text-[#1E88E5] font-semibold"><FolderOpen className="w-4 h-4" /> Montar atividades</button>
               </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Sidebar column */}
-        <div className="space-y-4">
-          {/* Top students */}
-          <div className="bg-white rounded-2xl p-5 shadow-[0_2px_16px_rgba(0,0,0,0.06)] border border-gray-50">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm" style={{fontWeight: 600, color: '#111827'}}>Top Students</h3>
-              <Star className="w-4 h-4 text-[#FFC107]"/>
-            </div>
-            <div className="space-y-3">
-              {topStudents.map((s, i) => (
-                <div key={s.name} className="flex items-center gap-3">
-                  <span className="text-xs w-5 text-center" style={{fontWeight: 700, color: i === 0 ? '#FFC107' : '#9CA3AF'}}>
-                    {i + 1}
-                  </span>
-                  <div
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs flex-shrink-0"
-                    style={{
-                      background: i === 0 ? 'linear-gradient(135deg, #FFC107, #FF8F00)'
-                        : i === 1 ? 'linear-gradient(135deg, #1E88E5, #42A5F5)'
-                        : 'linear-gradient(135deg, #22C55E, #16A34A)',
-                      fontWeight: 700
-                    }}
-                  >
-                    {s.name[0]}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs truncate" style={{fontWeight: 600, color: '#111827'}}>{s.name}</div>
-                    <div className="flex items-center gap-1">
-                      <Flame className="w-3 h-3 text-orange-400"/>
-                      <span className="text-xs text-[#6B7280]">{s.streak}d streak</span>
+            ) : (
+              <ul className="space-y-3">
+                {data.assignmentProgress.slice(0, 6).map((a) => (
+                  <li key={a.id} className="text-sm">
+                    <div className="flex justify-between gap-2 mb-1">
+                      <span className="truncate text-[#111827] font-medium">{a.title}</span>
+                      <span className="text-xs text-[#6B7280] whitespace-nowrap">{a.completed}/{a.students} concluíram · até {formatDate(a.dueDate)}</span>
                     </div>
-                  </div>
-                  <span
-                    className="text-xs px-2 py-0.5 rounded-lg"
-                    style={{background: '#F0FDF4', color: '#22C55E', fontWeight: 700}}
-                  >
-                    {s.grade}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Upcoming assignments */}
-          <div className="bg-white rounded-2xl p-5 shadow-[0_2px_16px_rgba(0,0,0,0.06)] border border-gray-50">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm" style={{fontWeight: 600, color: '#111827'}}>Upcoming</h3>
-              <button
-                onClick={() => navigate('teacher/assignments')}
-                className="text-xs text-[#1E88E5] flex items-center gap-1"
-                style={{fontWeight: 500}}
-              >
-                All <ArrowRight className="w-3 h-3"/>
-              </button>
-            </div>
-            <div className="space-y-3">
-              {upcomingAssignments.map(a => (
-                <div key={a.id} className="group">
-                  <div className="flex items-start gap-2 mb-1.5">
-                    <div
-                      className="w-2 h-2 rounded-full mt-1.5 flex-shrink-0"
-                      style={{background: a.status === 'active' ? '#22C55E' : '#9CA3AF'}}
-                    />
-                    <div className="flex-1 min-w-0">
-                      <div className="text-xs truncate" style={{fontWeight: 600, color: '#111827'}}>{a.name}</div>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-xs text-[#6B7280]">{a.students} students</span>
-                        <span className="text-xs text-[#6B7280]">·</span>
-                        <span className="text-xs" style={{color: a.due === 'Tomorrow' ? '#EF4444' : '#6B7280', fontWeight: a.due === 'Tomorrow' ? 600 : 400}}>
-                          {a.due}
-                        </span>
-                      </div>
+                    <div className="w-full bg-gray-100 rounded-full h-2">
+                      <div className="h-2 rounded-full bg-[#1E88E5]" style={{ width: `${a.avgPercentage}%` }} />
                     </div>
-                  </div>
-                  {a.progress > 0 && (
-                    <div className="ml-4">
-                      <div className="w-full bg-gray-100 rounded-full h-1.5">
-                        <div className="h-1.5 rounded-full" style={{width: `${a.progress}%`, background: '#1E88E5'}}/>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+        </section>
       </div>
     </div>
   );

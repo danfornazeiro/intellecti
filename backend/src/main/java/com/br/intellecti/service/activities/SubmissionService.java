@@ -176,6 +176,14 @@ public class SubmissionService {
         return toDTO(submissionRepository.save(submission), true);
     }
 
+    /** Histórico de entregas do aluno (mais recentes primeiro). */
+    @Transactional(readOnly = true)
+    public List<SubmissionDTO> myHistory(String username) {
+        return submissionRepository.findByStudentUserUsernameOrderBySubmittedAtDesc(username).stream()
+                .map(s -> mapper.toSubmissionDTO(s, List.of(), s.getStatus() == SubmissionStatus.GRADED))
+                .toList();
+    }
+
     // ---------- Professor ----------
 
     @Transactional(readOnly = true)

@@ -37,18 +37,16 @@ export function StudentLayout() {
   if (isLearnMode) {
     return (
       <div className="h-screen bg-[#F8FAFC] overflow-hidden">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentPath}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="h-full"
-          >
+        {/* Só animação de entrada: com AnimatePresence + exit, o Outlet renderizava a nova página duas vezes. */}
+        <motion.div
+          key={currentPath}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.15 }}
+          className="h-full"
+        >
             <Outlet />
-          </motion.div>
-        </AnimatePresence>
+        </motion.div>
       </div>
     );
   }
@@ -65,7 +63,6 @@ export function StudentLayout() {
           accent={THEME_COLORS.blue}
           isActiveItem={(id, path) =>
             path === id ||
-            (path === '/student/grades' && id === '/student/progress') ||
             (path.startsWith('/student/assignment') && id === '/student/assignment') ||
             (path.startsWith('/student/activities') && id === '/student/activities')
           }
@@ -164,20 +161,18 @@ export function StudentLayout() {
         </header>
 
         <main className="flex-1 overflow-y-auto pb-20 lg:pb-0">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentPath}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
-              className="h-full"
-            >
+          {/* Só animação de entrada: com AnimatePresence + exit, o Outlet renderizava a nova página duas vezes. */}
+          <motion.div
+            key={currentPath}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.15 }}
+            className="h-full"
+          >
               <Suspense fallback={<div className="p-4 lg:p-6 max-w-6xl mx-auto"><DetailSkeleton /></div>}>
                 <Outlet />
               </Suspense>
-            </motion.div>
-          </AnimatePresence>
+          </motion.div>
         </main>
       </div>
     </div>

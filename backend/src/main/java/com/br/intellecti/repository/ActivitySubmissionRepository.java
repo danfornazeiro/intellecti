@@ -19,6 +19,10 @@ public interface ActivitySubmissionRepository extends JpaRepository<ActivitySubm
 
     long countByActivityId(UUID activityId);
 
+    List<ActivitySubmission> findByStudentUserUsernameOrderBySubmittedAtDesc(String username);
+
+    List<ActivitySubmission> findByActivityTopicTeacherUserUsernameOrderBySubmittedAtDesc(String username);
+
     /** [studentId, soma dos pontos, soma dos pontos de revisão semanal, atividades corrigidas] */
     @Query("""
             select s.student.id,

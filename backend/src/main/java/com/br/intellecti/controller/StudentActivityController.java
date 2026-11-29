@@ -51,6 +51,12 @@ public class StudentActivityController {
         return weeklyReviewService.forStudent(user.username(), date);
     }
 
+    @GetMapping("/submissions")
+    @Operation(summary = "Histórico de entregas e notas do aluno logado")
+    public List<SubmissionDTO> history(@AuthenticationPrincipal JWTUserData user) {
+        return submissionService.myHistory(user.username());
+    }
+
     @GetMapping("/points")
     @Operation(summary = "Pontuação e posição do aluno logado no ranking")
     public PointsDTO myPoints(@AuthenticationPrincipal JWTUserData user) {

@@ -241,6 +241,7 @@ export const studentActivities = {
     apiRequest<SubmissionDTO>(`${S}/${id}/quiz`, { method: 'POST', body: { answers }, errorMessage: 'Não foi possível enviar as respostas.' }),
   weekly: (date?: string) =>
     apiRequest<WeeklyReviewDTO>(`${S}/weekly${date ? `?date=${date}` : ''}`, { errorMessage: 'Não foi possível carregar a revisão semanal.' }),
+  history: () => apiRequest<SubmissionDTO[]>(`${S}/submissions`, { errorMessage: 'Não foi possível carregar seu histórico.' }),
   points: () => apiRequest<PointsDTO>(`${S}/points`, { errorMessage: 'Não foi possível carregar seus pontos.' }),
   ranking: () => apiRequest<PointsDTO[]>(`${S}/ranking`, { errorMessage: 'Não foi possível carregar o ranking.' }),
 };
@@ -249,4 +250,46 @@ export function formatDate(iso: string | null | undefined): string {
   if (!iso) return '';
   const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
   return new Date(y, m - 1, d).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+}
+
+// ---------- Painel do professor (dados reais) ----------
+export interface TeacherOverviewDTO {
+  totalStudents: number;
+  studyPlans: number;
+  publishedStudyPlans: number;
+  assignments: number;
+  activeAssignments: number;
+  activities: number;
+  publishedActivities: number;
+  submissions: number;
+  pendingGrading: number;
+  avgAssignmentCompletion: number;
+  avgActivityScore: number;
+  studentsActiveThisWeek: number;
+  weeklySubmissions: { weekStart: string; submissions: number; graded: number }[];
+  assignmentProgress: { id: string; title: string; dueDate: string; students: number; avgPercentage: number; completed: number }[];
+  hardestActivities: { id: string; title: string; topic: string; avgPercentage: number; attempts: number }[];
+  recentSubmissions: {
+    id: string; activityId: string; topicId: string; studentName: string; activityTitle: string;
+    status: SubmissionStatus; score: number | null; maxScore: number; submittedAt: string;
+  }[];
+  topStudents: PointsDTO[];
+}
+
+export function fetchTeacherOverview(): Promise<TeacherOverviewDTO> {
+  return apiRequest<TeacherOverviewDTO>('/teacher/overview', { errorMessage: 'Não foi possível carregar os indicadores.' });
+}
+
+export interface StudentDetailDTO {
+  student: {
+    id: string; username: string; email: string; streak: number; loggedDays: string[];
+    firstName: string; lastName: string; lastLoginDate: string | null;
+  };
+  points: PointsDTO | null;
+  assignments: { assignmentStudentId: string; studyPlanTitle: string; dueDate: string; percentage: number; completed: boolean; grade: number | null }[];
+  submissions: SubmissionDTO[];
+}
+
+export function fetchStudentDetail(studentId: string): Promise<StudentDetailDTO> {
+  return apiRequest<StudentDetailDTO>(`/teacher/overview/students/${studentId}`, { errorMessage: 'Não foi possível carregar o aluno.' });
 }

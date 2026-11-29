@@ -1,0 +1,5 @@
+shots/
+creds.json
+node_modules/
+*.pdf
+*.png

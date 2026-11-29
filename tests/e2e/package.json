@@ -1,0 +1,11 @@
+{
+  "name": "intellecti-e2e",
+  "private": true,
+  "description": "Testes de ponta a ponta no Google Chrome (Playwright). Rode com o front em :5173 e a API em :8080, em um banco limpo.",
+  "scripts": {
+    "test": "node run-all.js"
+  },
+  "dependencies": {
+    "playwright": "1.49.1"
+  }
+}
