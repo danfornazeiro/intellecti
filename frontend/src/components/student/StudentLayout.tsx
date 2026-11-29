@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Home, ClipboardList, TrendingUp, User, BookOpen, Bell, Search, X, Menu, BarChart2 } from 'lucide-react';
+import { Home, ClipboardList, TrendingUp, User, BookOpen, Bell, Search, X, Menu, BarChart2, FolderOpen } from 'lucide-react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AppShellNav, getCurrentUserIdentity } from '../shared/AppShellNav';
 import { BRAND_NAME, GRADIENTS, THEME_COLORS } from '../../constants/theme';
@@ -8,6 +8,7 @@ import { BRAND_NAME, GRADIENTS, THEME_COLORS } from '../../constants/theme';
 const sideNavItems = [
   { id: '/student/dashboard', label: 'Dashboard', icon: Home },
   { id: '/student/assignment', label: 'My Assignments', icon: ClipboardList },
+  { id: '/student/activities', label: 'Atividades', icon: FolderOpen },
   { id: '/student/progress', label: 'Progress', icon: TrendingUp },
   { id: '/student/grades', label: 'Grades', icon: BarChart2 },
   { id: '/student/profile', label: 'Profile', icon: User },
@@ -15,6 +16,7 @@ const sideNavItems = [
 
 function getPageTitle(path: string) {
   if (path.startsWith('/student/assignment')) return 'Assignments';
+  if (path.startsWith('/student/activities')) return 'Atividades';
   if (path === '/student/dashboard') return 'My Dashboard';
   if (path === '/student/progress') return 'Progress';
   if (path === '/student/grades') return 'Grades';
@@ -63,7 +65,8 @@ export function StudentLayout() {
           isActiveItem={(id, path) =>
             path === id ||
             (path === '/student/grades' && id === '/student/progress') ||
-            (path.startsWith('/student/assignment') && id === '/student/assignment')
+            (path.startsWith('/student/assignment') && id === '/student/assignment') ||
+            (path.startsWith('/student/activities') && id === '/student/activities')
           }
         />
       </aside>
@@ -98,7 +101,7 @@ export function StudentLayout() {
               </div>
               <nav className="flex-1 p-4 space-y-1">
                 {sideNavItems.map(({ id, label, icon: Icon }) => {
-                  const isActive = currentPath === id || (currentPath.startsWith('/student/assignment') && id === '/student/assignment');
+                  const isActive = currentPath === id || (currentPath.startsWith('/student/assignment') && id === '/student/assignment') || (currentPath.startsWith('/student/activities') && id === '/student/activities');
                   return (
                     <button
                       key={id}

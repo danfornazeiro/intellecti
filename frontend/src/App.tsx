@@ -7,6 +7,9 @@ import { StudentDashboard } from './components/student/StudentDashboard';
 import { AssignmentScreen } from './components/student/AssignmentScreen';
 import { OpenedAssignmentScreen } from './components/student/OpenedAssignmentScreen';
 import { ProgressScreen } from './components/student/ProgressScreen';
+import { StudentActivitiesPage } from './components/student/activities/StudentActivitiesPage';
+import { StudentTopicView } from './components/student/activities/StudentTopicView';
+import { StudentActivityView } from './components/student/activities/StudentActivityView';
 import { Profile } from './components/shared/Profile';
 import { TeacherDashboard } from './components/teacher/TeacherDashboard';
 import { StudyPlans } from './components/teacher/StudyPlans';
@@ -141,6 +144,9 @@ export default function App() {
         <Route path="lesson" element={<AssignmentScreen navigate={routerNavigate} currentView="student/lesson" />} />
         <Route path="quiz" element={<AssignmentScreen navigate={routerNavigate} currentView="student/quiz" />} />
         <Route path="exercise" element={<AssignmentScreen navigate={routerNavigate} currentView="student/exercise" />} />
+        <Route path="activities" element={<StudentActivitiesPage />} />
+        <Route path="activities/topic/:topicId" element={<StudentTopicView />} />
+        <Route path="activities/item/:activityId" element={<StudentActivityView />} />
         <Route path="progress" element={<ProgressScreen navigate={routerNavigate} currentView="student/progress" />} />
         <Route path="grades" element={<ProgressScreen navigate={routerNavigate} currentView="student/grades" />} />
         <Route path="profile" element={<Profile role="student" navigate={routerNavigate} currentView="student/profile" />} />
