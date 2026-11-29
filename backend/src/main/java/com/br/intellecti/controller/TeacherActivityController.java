@@ -5,6 +5,8 @@ import com.br.intellecti.dto.activities.ActivityDTO;
 import com.br.intellecti.dto.activities.ActivityQuestionDTO;
 import com.br.intellecti.dto.activities.ActivityRequestDTO;
 import com.br.intellecti.dto.activities.GradeRequestDTO;
+import com.br.intellecti.dto.activities.PointsDTO;
+import com.br.intellecti.dto.activities.TeacherWeeklyActivityDTO;
 import com.br.intellecti.dto.activities.QuestionRequestDTO;
 import com.br.intellecti.dto.activities.SubmissionDTO;
 import com.br.intellecti.dto.activities.TopicDTO;
@@ -13,7 +15,10 @@ import com.br.intellecti.dto.files.AttachmentDTO;
 import com.br.intellecti.models.enums.ActivityCategory;
 import com.br.intellecti.service.activities.ActivityLibraryService;
 import com.br.intellecti.service.activities.ActivityQuestionService;
+import com.br.intellecti.service.activities.PointsService;
 import com.br.intellecti.service.activities.SubmissionService;
+import com.br.intellecti.service.activities.WeeklyReviewService;
+import org.springframework.format.annotation.DateTimeFormat;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -24,6 +29,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,12 +41,31 @@ public class TeacherActivityController {
     private final ActivityLibraryService service;
     private final ActivityQuestionService questionService;
     private final SubmissionService submissionService;
+    private final WeeklyReviewService weeklyReviewService;
+    private final PointsService pointsService;
 
     public TeacherActivityController(ActivityLibraryService service, ActivityQuestionService questionService,
-                                     SubmissionService submissionService) {
+                                     SubmissionService submissionService, WeeklyReviewService weeklyReviewService,
+                                     PointsService pointsService) {
         this.service = service;
         this.questionService = questionService;
         this.submissionService = submissionService;
+        this.weeklyReviewService = weeklyReviewService;
+        this.pointsService = pointsService;
+    }
+
+    @GetMapping("/weekly")
+    @Operation(summary = "Atividades de revisão semanal do professor na semana da data, com nº de entregas")
+    public List<TeacherWeeklyActivityDTO> weekly(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @AuthenticationPrincipal JWTUserData user) {
+        return weeklyReviewService.forTeacher(user.username(), date);
+    }
+
+    @GetMapping("/ranking")
+    @Operation(summary = "Ranking completo de pontos dos alunos")
+    public List<PointsDTO> ranking() {
+        return pointsService.ranking();
     }
 
     @GetMapping("/topics")

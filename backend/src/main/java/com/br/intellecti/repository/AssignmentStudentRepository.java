@@ -10,4 +10,10 @@ public interface AssignmentStudentRepository extends JpaRepository<AssignmentStu
     List<AssignmentStudent> findByStudentUserUsernameOrderByAssignmentDueDateAsc(String username);
 
     boolean existsByStudentUserUsernameAndAssignmentStudyPlanId(String username, UUID studyPlanId);
+
+    /** [studentId, soma das notas das atribuições] */
+    @org.springframework.data.jpa.repository.Query("""
+            select a.student.id, coalesce(sum(a.grade), 0) from AssignmentStudent a group by a.student.id
+            """)
+    List<Object[]> sumGradesByStudent();
 }
