@@ -7,7 +7,9 @@ import com.br.intellecti.models.lessons.Contents;
 import com.br.intellecti.models.users.User;
 import com.br.intellecti.models.activities.Activity;
 import com.br.intellecti.models.enums.Role;
+import com.br.intellecti.models.activities.ActivitySubmission;
 import com.br.intellecti.repository.ActivityRepository;
+import com.br.intellecti.repository.ActivitySubmissionRepository;
 import com.br.intellecti.repository.AssignmentStudentRepository;
 import com.br.intellecti.repository.ContentRepository;
 import com.br.intellecti.repository.UserRepository;
@@ -26,14 +28,17 @@ public class FileAccessService {
     private final ContentRepository contentRepository;
     private final AssignmentStudentRepository assignmentStudentRepository;
     private final ActivityRepository activityRepository;
+    private final ActivitySubmissionRepository submissionRepository;
 
     public FileAccessService(UserRepository userRepository, ContentRepository contentRepository,
                              AssignmentStudentRepository assignmentStudentRepository,
-                             ActivityRepository activityRepository) {
+                             ActivityRepository activityRepository,
+                             ActivitySubmissionRepository submissionRepository) {
         this.userRepository = userRepository;
         this.contentRepository = contentRepository;
         this.assignmentStudentRepository = assignmentStudentRepository;
         this.activityRepository = activityRepository;
+        this.submissionRepository = submissionRepository;
     }
 
     public User currentUser(String username) {
@@ -66,7 +71,20 @@ public class FileAccessService {
         if (file.getActivityId() != null) {
             return canReadActivity(file.getActivityId(), user);
         }
+        if (file.getSubmissionId() != null) {
+            return canReadSubmission(file.getSubmissionId(), user);
+        }
         return false;
+    }
+
+    /** Entrega: o aluno que enviou ou o professor dono da atividade. */
+    private boolean canReadSubmission(UUID submissionId, User user) {
+        ActivitySubmission submission = submissionRepository.findById(submissionId).orElse(null);
+        if (submission == null) {
+            return false;
+        }
+        return submission.getStudent().getUser().getId().equals(user.getId())
+                || submission.getActivity().getTopic().getTeacher().getUser().getId().equals(user.getId());
     }
 
     /** Material de atividade: o professor dono ou qualquer aluno, se a atividade estiver publicada. */

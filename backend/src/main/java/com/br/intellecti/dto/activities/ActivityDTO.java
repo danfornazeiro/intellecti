@@ -23,6 +23,8 @@ public record ActivityDTO(
         /** URL pronta para iframe (YouTube, Vimeo ou Wordwall embed), quando reconhecida. */
         String embedUrl,
         Integer points,
+        /** Pontuação máxima: soma das questões (quiz/teste) ou o valor da atividade. */
+        int maxScore,
         LocalDate availableAt,
         LocalDate dueDate,
         boolean weeklyReview,
@@ -33,6 +35,9 @@ public record ActivityDTO(
         /** Prazo final já passou. */
         boolean closed,
         List<AttachmentDTO> attachments,
+        List<ActivityQuestionDTO> questions,
+        /** Entrega do aluno logado (somente na visão do aluno). */
+        SubmissionSummaryDTO mySubmission,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {

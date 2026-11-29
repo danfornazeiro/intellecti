@@ -8,6 +8,8 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /** Material/atividade dentro de uma pasta de tema. */
@@ -58,9 +60,25 @@ public class Activity {
     @Column(name = "order_index", nullable = false)
     private Integer orderIndex = 0;
 
+    @OneToMany(mappedBy = "activity", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("orderIndex ASC")
+    private List<ActivityQuestion> questions = new ArrayList<>();
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
+
+    public List<ActivityQuestion> getQuestions() {
+        return questions;
+    }
+
+    /** Pontuação máxima: soma das questões (quiz/teste) ou o valor da atividade. */
+    public int maxScore() {
+        if (type != null && type.hasQuestions()) {
+            return questions.stream().mapToInt(q -> q.getPoints() == null ? 0 : q.getPoints()).sum();
+        }
+        return points == null ? 0 : points;
+    }
 
     @UpdateTimestamp
     @Column(name = "updated_at")

@@ -16,4 +16,6 @@ public interface StoredFileRepository extends JpaRepository<StoredFile, UUID> {
     List<StoredFileInfo> findByContentIdInOrderByCreatedAtAsc(Collection<UUID> contentIds);
 
     List<StoredFileInfo> findByActivityIdInOrderByCreatedAtAsc(Collection<UUID> activityIds);
+
+    List<StoredFileInfo> findBySubmissionIdInOrderByCreatedAtAsc(Collection<UUID> submissionIds);
 }

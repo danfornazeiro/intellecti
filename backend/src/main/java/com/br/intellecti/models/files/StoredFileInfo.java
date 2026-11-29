@@ -20,4 +20,6 @@ public interface StoredFileInfo {
     UUID getContentId();
 
     UUID getActivityId();
+
+    UUID getSubmissionId();
 }

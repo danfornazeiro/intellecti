@@ -17,15 +17,14 @@ import com.br.intellecti.repository.AssignmentRepository;
 import com.br.intellecti.repository.AssignmentStudentRepository;
 import com.br.intellecti.repository.ContentRepository;
 import com.br.intellecti.repository.StudentProgressRepository;
+import com.br.intellecti.util.AnswerMatcher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.text.Normalizer;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
@@ -185,19 +184,7 @@ public class StudentProgressService {
 
     /** Compara ignorando maiúsculas, acentos, espaços extras e pontuação final. */
     static boolean answersMatch(String given, String expected) {
-        if (given == null || expected == null) {
-            return false;
-        }
-        return normalize(given).equals(normalize(expected));
-    }
-
-    private static String normalize(String value) {
-        String noAccents = Normalizer.normalize(value, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
-        return noAccents.toLowerCase(Locale.ROOT)
-                .trim()
-                .replaceAll("[.!?;,]+$", "")
-                .replaceAll("\\s+", " ")
-                .trim();
+        return AnswerMatcher.matches(given, expected);
     }
 
     private List<Contents> allContents(AssignmentStudent assignmentStudent) {

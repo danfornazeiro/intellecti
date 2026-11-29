@@ -2,12 +2,18 @@ package com.br.intellecti.controller;
 
 import com.br.intellecti.config.springSecurity.JWTUserData;
 import com.br.intellecti.dto.activities.ActivityDTO;
+import com.br.intellecti.dto.activities.ActivityQuestionDTO;
 import com.br.intellecti.dto.activities.ActivityRequestDTO;
+import com.br.intellecti.dto.activities.GradeRequestDTO;
+import com.br.intellecti.dto.activities.QuestionRequestDTO;
+import com.br.intellecti.dto.activities.SubmissionDTO;
 import com.br.intellecti.dto.activities.TopicDTO;
 import com.br.intellecti.dto.activities.TopicRequestDTO;
 import com.br.intellecti.dto.files.AttachmentDTO;
 import com.br.intellecti.models.enums.ActivityCategory;
 import com.br.intellecti.service.activities.ActivityLibraryService;
+import com.br.intellecti.service.activities.ActivityQuestionService;
+import com.br.intellecti.service.activities.SubmissionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -27,9 +33,14 @@ import java.util.UUID;
 public class TeacherActivityController {
 
     private final ActivityLibraryService service;
+    private final ActivityQuestionService questionService;
+    private final SubmissionService submissionService;
 
-    public TeacherActivityController(ActivityLibraryService service) {
+    public TeacherActivityController(ActivityLibraryService service, ActivityQuestionService questionService,
+                                     SubmissionService submissionService) {
         this.service = service;
+        this.questionService = questionService;
+        this.submissionService = submissionService;
     }
 
     @GetMapping("/topics")
@@ -99,5 +110,40 @@ public class TeacherActivityController {
     public AttachmentDTO uploadFile(@PathVariable UUID activityId, @RequestParam("file") MultipartFile file,
                                     @AuthenticationPrincipal JWTUserData user) {
         return service.attachFile(activityId, file, user.username());
+    }
+
+    @PostMapping("/{activityId}/questions")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Adiciona uma questão ao quiz/teste (múltipla escolha, verdadeiro/falso ou resposta curta)")
+    public ActivityQuestionDTO addQuestion(@PathVariable UUID activityId, @Valid @RequestBody QuestionRequestDTO dto,
+                                           @AuthenticationPrincipal JWTUserData user) {
+        return questionService.addQuestion(activityId, dto, user.username());
+    }
+
+    @PutMapping("/questions/{questionId}")
+    @Operation(summary = "Edita uma questão")
+    public ActivityQuestionDTO updateQuestion(@PathVariable UUID questionId, @Valid @RequestBody QuestionRequestDTO dto,
+                                              @AuthenticationPrincipal JWTUserData user) {
+        return questionService.updateQuestion(questionId, dto, user.username());
+    }
+
+    @DeleteMapping("/questions/{questionId}")
+    @Operation(summary = "Remove uma questão")
+    public ResponseEntity<Void> deleteQuestion(@PathVariable UUID questionId, @AuthenticationPrincipal JWTUserData user) {
+        questionService.deleteQuestion(questionId, user.username());
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{activityId}/submissions")
+    @Operation(summary = "Entregas dos alunos para a atividade")
+    public List<SubmissionDTO> submissions(@PathVariable UUID activityId, @AuthenticationPrincipal JWTUserData user) {
+        return submissionService.listForTeacher(activityId, user.username());
+    }
+
+    @PutMapping("/submissions/{submissionId}/grade")
+    @Operation(summary = "Corrige a entrega (nota de 0 até a pontuação da atividade) com comentário")
+    public SubmissionDTO grade(@PathVariable UUID submissionId, @Valid @RequestBody GradeRequestDTO dto,
+                               @AuthenticationPrincipal JWTUserData user) {
+        return submissionService.grade(submissionId, dto, user.username());
     }
 }

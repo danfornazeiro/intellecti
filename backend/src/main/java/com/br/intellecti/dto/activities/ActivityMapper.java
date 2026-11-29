@@ -2,6 +2,8 @@ package com.br.intellecti.dto.activities;
 
 import com.br.intellecti.dto.files.AttachmentDTO;
 import com.br.intellecti.models.activities.Activity;
+import com.br.intellecti.models.activities.ActivityQuestion;
+import com.br.intellecti.models.activities.ActivitySubmission;
 import com.br.intellecti.models.activities.ActivityTopic;
 import com.br.intellecti.models.enums.ActivityType;
 import com.br.intellecti.service.files.FileStorageService;
@@ -39,32 +41,92 @@ public class ActivityMapper {
                 countByType(activities), topic.getUpdatedAt(), null);
     }
 
-    public TopicDTO toDetail(ActivityTopic topic, Predicate<Activity> visible) {
+    /** Detalhe da pasta. {@code submissions} (por atividade) só é usado na visão do aluno. */
+    public TopicDTO toDetail(ActivityTopic topic, Predicate<Activity> visible, boolean includeAnswers,
+                             Map<UUID, ActivitySubmission> submissions) {
         List<Activity> activities = topic.getActivities().stream().filter(visible).toList();
         Map<UUID, List<AttachmentDTO>> files = fileStorageService.groupByActivity(
                 activities.stream().map(Activity::getId).toList());
         return new TopicDTO(topic.getId(), topic.getCategory(), topic.getTitle(), topic.getDescription(),
                 topic.getAudience(), topic.getTeacher().getUser().getUsername(), activities.size(),
                 countByType(activities), topic.getUpdatedAt(),
-                activities.stream().map(a -> toDTO(a, files.getOrDefault(a.getId(), List.of()))).toList());
+                activities.stream()
+                        .map(a -> toDTO(a, files.getOrDefault(a.getId(), List.of()), includeAnswers,
+                                submissions.get(a.getId())))
+                        .toList());
     }
 
+    public TopicDTO toDetail(ActivityTopic topic, Predicate<Activity> visible) {
+        return toDetail(topic, visible, true, Map.of());
+    }
+
+    /** Visão do professor (com gabarito). */
     public ActivityDTO toDTO(Activity activity) {
-        return toDTO(activity, fileStorageService.groupByActivity(List.of(activity.getId()))
-                .getOrDefault(activity.getId(), List.of()));
+        return toDTO(activity, attachmentsOf(activity), true, null);
     }
 
     public ActivityDTO toDTO(Activity activity, List<AttachmentDTO> attachments) {
+        return toDTO(activity, attachments, true, null);
+    }
+
+    /** Visão do aluno (sem gabarito, com a entrega dele). */
+    public ActivityDTO toStudentDTO(Activity activity, ActivitySubmission mySubmission) {
+        return toDTO(activity, attachmentsOf(activity), false, mySubmission);
+    }
+
+    public ActivityDTO toDTO(Activity activity, List<AttachmentDTO> attachments, boolean includeAnswers,
+                             ActivitySubmission mySubmission) {
         LocalDate today = LocalDate.now(clock);
         boolean locked = activity.getAvailableAt() != null && activity.getAvailableAt().isAfter(today);
         boolean closed = activity.getDueDate() != null && activity.getDueDate().isBefore(today);
         ActivityTopic topic = activity.getTopic();
+        List<ActivityQuestionDTO> questions = activity.getType().hasQuestions()
+                ? activity.getQuestions().stream().map(q -> toQuestionDTO(q, includeAnswers)).toList()
+                : List.of();
         return new ActivityDTO(activity.getId(), topic.getId(), topic.getTitle(), topic.getCategory(),
                 activity.getType(), activity.getTitle(), activity.getInstructions(), activity.getContent(),
                 activity.getExternalUrl(), embedUrl(activity.getExternalUrl()), activity.getPoints(),
-                activity.getAvailableAt(), activity.getDueDate(), Boolean.TRUE.equals(activity.getWeeklyReview()),
-                activity.getStatus(), activity.getOrderIndex(), locked, closed, attachments,
+                activity.maxScore(), activity.getAvailableAt(), activity.getDueDate(),
+                Boolean.TRUE.equals(activity.getWeeklyReview()), activity.getStatus(), activity.getOrderIndex(),
+                locked, closed, attachments, questions, toSummary(mySubmission),
                 activity.getCreatedAt(), activity.getUpdatedAt());
+    }
+
+    public ActivityQuestionDTO toQuestionDTO(ActivityQuestion question, boolean includeAnswers) {
+        return new ActivityQuestionDTO(question.getId(), question.getStatement(), question.getQuestionType(),
+                List.copyOf(question.getOptions()),
+                includeAnswers ? question.getCorrectAnswer() : null,
+                includeAnswers ? question.getExplanation() : null,
+                question.getPoints(), question.getOrderIndex());
+    }
+
+    public SubmissionDTO toSubmissionDTO(ActivitySubmission submission, List<AttachmentDTO> attachments,
+                                         boolean revealAnswers) {
+        var student = submission.getStudent();
+        return new SubmissionDTO(submission.getId(), submission.getActivity().getId(),
+                submission.getActivity().getTitle(), submission.getActivity().getType(), student.getId(),
+                student.getUser().getUsername(), (student.getFirstName() + " " + student.getLastName()).trim(),
+                submission.getAnswerText(), submission.getStatus(), submission.getScore(), submission.getMaxScore(),
+                submission.getFeedback(), submission.getSubmittedAt(), submission.getGradedAt(), attachments,
+                submission.getAnswers().stream()
+                        .sorted(java.util.Comparator.comparing(a -> a.getQuestion().getOrderIndex()))
+                        .map(a -> new SubmissionDTO.AnswerResult(a.getQuestion().getId(), a.getQuestion().getStatement(),
+                                a.getAnswer(), Boolean.TRUE.equals(a.getCorrect()), a.getPointsEarned(),
+                                revealAnswers ? a.getQuestion().getCorrectAnswer() : null,
+                                revealAnswers ? a.getQuestion().getExplanation() : null))
+                        .toList());
+    }
+
+    private static SubmissionSummaryDTO toSummary(ActivitySubmission submission) {
+        if (submission == null) {
+            return null;
+        }
+        return new SubmissionSummaryDTO(submission.getId(), submission.getStatus(), submission.getScore(),
+                submission.getMaxScore(), submission.getSubmittedAt());
+    }
+
+    private List<AttachmentDTO> attachmentsOf(Activity activity) {
+        return fileStorageService.groupByActivity(List.of(activity.getId())).getOrDefault(activity.getId(), List.of());
     }
 
     private static Map<ActivityType, Long> countByType(List<Activity> activities) {
