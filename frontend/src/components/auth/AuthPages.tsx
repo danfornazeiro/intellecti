@@ -110,7 +110,7 @@ export function AuthPages({ currentView, navigate, setUserRole }: AuthPagesProps
     setUserRole(role);
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
     if (!loginFormData.username || !loginFormData.password) {
       toast.error('Please fill in all fields');
       return;
@@ -119,7 +119,7 @@ export function AuthPages({ currentView, navigate, setUserRole }: AuthPagesProps
     void handleLoginSubmit(e);
   };
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = (e: React.FormEvent<HTMLFormElement>) => {
     if (!selectedRole) {
       toast.error('Please select a role first');
       return;

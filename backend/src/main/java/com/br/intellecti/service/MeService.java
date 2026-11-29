@@ -8,7 +8,9 @@ import com.br.intellecti.models.users.Student;
 import com.br.intellecti.models.users.Teacher;
 import com.br.intellecti.repository.StudentRepository;
 import com.br.intellecti.repository.TeacherRepository;
+import com.br.intellecti.exception.NotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class MeService {
@@ -25,14 +27,16 @@ public class MeService {
         this.teacherMapper = teacherMapper;
     }
 
+    @Transactional(readOnly = true)
     public StudentResponseGetAllDTO getMeStudent(String username){
         Student student = studentRepository.findByUserUsername(username)
-                .orElseThrow(() -> new RuntimeException("Student not found."));
+                .orElseThrow(() -> new NotFoundException("Aluno não encontrado."));
         return studentMapper.toDTO(student);
     }
+    @Transactional(readOnly = true)
     public TeacherResponseGetMeDTO getTeacher(String username){
         Teacher teacher = teacherRepository.findByUserUsername(username)
-                .orElseThrow(() -> new RuntimeException("Teacher not found."));
+                .orElseThrow(() -> new NotFoundException("Professor não encontrado."));
         return teacherMapper.toDTO(teacher);
     }
 

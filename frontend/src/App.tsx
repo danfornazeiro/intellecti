@@ -102,7 +102,7 @@ function OpenedAssignmentRoute({ navigate }: { navigate: (view: AppView, params?
 
 export default function App() {
   const navigate = useNavigate();
-  const [userRole, setUserRole] = useState<'teacher' | 'student' | null>(null);
+  const [, setUserRole] = useState<'teacher' | 'student' | null>(null);
 
   const routerNavigate: NavigationProps['navigate'] = (view, params) => {
     if (view === 'login') {

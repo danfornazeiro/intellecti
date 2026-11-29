@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
 import {
-  ArrowLeft,
   BookOpen,
   CheckCircle2,
   ChevronRight,
@@ -94,6 +93,22 @@ export function OpenedAssignmentScreen({ navigate, assignmentId, params }: Opene
         <p className="font-semibold text-sm">{error || 'Plano de estudos não encontrado.'}</p>
         <button 
           onClick={() => navigate('student/assignment' as AppView)} 
+          className="mt-4 px-4 py-2 bg-[#1E88E5] text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-colors"
+        >
+          Voltar para minhas tarefas
+        </button>
+      </div>
+    );
+  }
+
+  if (!selectedDay) {
+    return (
+      <div className="p-6 text-center max-w-md mx-auto my-8 bg-white rounded-2xl border border-gray-100">
+        <BookOpen className="w-8 h-8 mx-auto mb-2 text-gray-300" />
+        <p className="font-semibold text-sm text-gray-700">{data.title}</p>
+        <p className="text-sm text-[#6B7280] mt-1">Este plano ainda não possui dias cadastrados.</p>
+        <button
+          onClick={() => navigate('student/assignment' as AppView)}
           className="mt-4 px-4 py-2 bg-[#1E88E5] text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-colors"
         >
           Voltar para minhas tarefas

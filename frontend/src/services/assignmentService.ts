@@ -1,26 +1,22 @@
-import { API_BASE_URL } from './api';
-
-function getAuthHeaders(): HeadersInit {
-  const token = localStorage.getItem('token');
-
-  return {
-    'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
-}
+import { apiRequest } from './http';
 
 export interface AssignmentRequest {
   studyPlanId: string;
+  /** dd/MM/yyyy */
   availableAt: string;
+  /** dd/MM/yyyy */
   dueDate: string;
   students: string[];
 }
 
-export interface AssignmentResponse{
-    studyPlanTitle: string;
-    availableAt: string;
-    dueDate: string;
-    studentsId: string[];
+export interface AssignmentResponse {
+  id: string;
+  studyPlanTitle: string;
+  availableAt: string;
+  dueDate: string;
+  studentsId: string[];
+  studyPlanId?: string;
+  status?: string;
 }
 
 export interface StudentResponse {
@@ -29,47 +25,25 @@ export interface StudentResponse {
   lastName?: string;
   username?: string;
   email?: string;
+  streak?: number;
 }
 
-export async function createAssignment(payload: AssignmentRequest): Promise<string> {
-  const response = await fetch(`${API_BASE_URL}/assignment/create`, {
+export function createAssignment(payload: AssignmentRequest): Promise<string> {
+  return apiRequest<string>('/assignment/create', {
     method: 'POST',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(payload),
+    body: payload,
+    errorMessage: 'Não foi possível criar a atribuição.',
   });
-  console.log(payload);
-
-
-  if (!response.ok) {
-    const errorData = await response.text().catch(() => '');
-    throw new Error(errorData || 'Não foi possível criar a assignment.');
-  }
-
-  const text = await response.text();
-  return text.replace(/"/g, '');
 }
 
-export async function fetchAllStudents(): Promise<StudentResponse[]> {
-  const response = await fetch(`${API_BASE_URL}/student/get-all`, {
-    method: 'GET',
-    headers: getAuthHeaders(),
+export function fetchAllStudents(): Promise<StudentResponse[]> {
+  return apiRequest<StudentResponse[]>('/student/get-all', {
+    errorMessage: 'Não foi possível carregar os estudantes.',
   });
-
-  if (!response.ok) {
-    throw new Error('Não foi possível carregar os estudantes.');
-  }
-
-  return response.json();
 }
 
-export async function fetchAssignments(): Promise<AssignmentResponse[]> {
-  const response = await fetch(`${API_BASE_URL}/assignment/get-all`, {
-    method: 'GET',
-    headers: getAuthHeaders(),
+export function fetchAssignments(): Promise<AssignmentResponse[]> {
+  return apiRequest<AssignmentResponse[]>('/assignment/get-all', {
+    errorMessage: 'Não foi possível carregar as atribuições.',
   });
-
-  if (!response.ok) {
-    throw new Error('Não foi possível carregar as assignments.');
-  }
-  return response.json();
 }

@@ -27,7 +27,7 @@ public class Contents {
     @OneToOne(mappedBy = "contents",
             cascade = CascadeType.ALL,
             orphanRemoval = true)
-    private Question question;;
+    private Question question;
 
     public UUID getId() {
         return id;

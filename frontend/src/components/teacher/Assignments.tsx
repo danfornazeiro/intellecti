@@ -71,7 +71,8 @@ export function Assignments({ navigate }: NavigationProps) {
         fetchAllStudents(),
         fetchAssignments()
       ]);
-      setAvailablePlans(plans);
+      // Só planos publicados podem ser atribuídos aos alunos.
+      setAvailablePlans(plans.filter((plan) => (plan.studyPlanStatus || '').toUpperCase() === 'PUBLISHED'));
       setStudentsList(students);
       setAssignmentsList(dbAssignments);
     } catch (error) {

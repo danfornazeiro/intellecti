@@ -8,7 +8,7 @@ import java.util.List;
 
 @Component
 public class AssignmentMapper {
-    public AssignmentResponseDTO toDTO(Assignment assignment){
+    public AssignmentResponseDTO toDTO(Assignment assignment) {
         List<String> studentIds = assignment.getStudents().stream()
                 .map(assignmentStudent -> assignmentStudent.getStudent().getId().toString())
                 .toList();
@@ -17,7 +17,9 @@ public class AssignmentMapper {
                 assignment.getStudyPlan().getTitle(),
                 assignment.getAvailableAt(),
                 assignment.getDueDate(),
-                studentIds
+                studentIds,
+                assignment.getStudyPlan().getId(),
+                assignment.getStatus()
         );
     }
 }

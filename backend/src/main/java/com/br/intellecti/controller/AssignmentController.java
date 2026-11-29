@@ -6,6 +6,9 @@ import com.br.intellecti.dto.assignment.withStudents.request.AssignmentRequestDT
 import com.br.intellecti.dto.assignment.withStudents.response.AssignmentResponseDTO;
 import com.br.intellecti.service.AssignmentService;
 import com.br.intellecti.service.OpenAssignmentAndStudyPlan;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -15,37 +18,35 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/assignment")
+@Tag(name = "Atribuições")
 public class AssignmentController {
 
     private final AssignmentService assignmentService;
     private final OpenAssignmentAndStudyPlan openAssignmentAndStudyPlan;
 
-    public AssignmentController(AssignmentService assignmentService, OpenAssignmentAndStudyPlan openAssignmentAndStudyPlan) {
+    public AssignmentController(AssignmentService assignmentService,
+                                OpenAssignmentAndStudyPlan openAssignmentAndStudyPlan) {
         this.assignmentService = assignmentService;
         this.openAssignmentAndStudyPlan = openAssignmentAndStudyPlan;
     }
 
     @PostMapping("/create")
-    public ResponseEntity<UUID> createAssignment(@AuthenticationPrincipal JWTUserData userData,
-                                                 @RequestBody AssignmentRequestDTO assignmentRequestDTO) {
-        if (userData == null) {
-            throw new RuntimeException("User not logged");
-        }
-        String teacherLogged = userData.username();
-        return ResponseEntity.ok(assignmentService.createAssignment(teacherLogged, assignmentRequestDTO));
+    @Operation(summary = "Professor atribui um plano publicado a um ou vários alunos (datas em dd/MM/yyyy)")
+    public ResponseEntity<UUID> createAssignment(@AuthenticationPrincipal JWTUserData user,
+                                                 @Valid @RequestBody AssignmentRequestDTO dto) {
+        return ResponseEntity.ok(assignmentService.createAssignment(user.username(), dto));
     }
 
     @GetMapping("/get-all")
-    public List<AssignmentResponseDTO> getAllAssignments(@AuthenticationPrincipal JWTUserData userData) {
-        if (userData == null) {
-            throw new RuntimeException("User not logged");
-        }
-        String teacherLogged = userData.username();
-        return assignmentService.getAllAssignments(teacherLogged);
+    @Operation(summary = "Atribuições criadas pelo professor logado")
+    public List<AssignmentResponseDTO> getAllAssignments(@AuthenticationPrincipal JWTUserData user) {
+        return assignmentService.getAllAssignments(user.username());
     }
 
     @GetMapping("/open/{studyAssignmentId}")
-    public OpenedStudyPlanResponseDTO loadStudyPlan(@PathVariable UUID studyAssignmentId) {
-        return openAssignmentAndStudyPlan.loadStudyPlan(studyAssignmentId);
+    @Operation(summary = "Aluno abre a própria atribuição e recebe o plano completo")
+    public OpenedStudyPlanResponseDTO loadStudyPlan(@PathVariable UUID studyAssignmentId,
+                                                    @AuthenticationPrincipal JWTUserData user) {
+        return openAssignmentAndStudyPlan.loadStudyPlan(studyAssignmentId, user.username());
     }
 }

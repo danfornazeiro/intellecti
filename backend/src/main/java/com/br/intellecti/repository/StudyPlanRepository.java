@@ -8,5 +8,7 @@ import java.util.UUID;
 
 public interface StudyPlanRepository extends JpaRepository<StudyPlans, UUID> {
 
-    List<StudyPlans> findByTeacherUserUsername(String username);
+    List<StudyPlans> findByTeacherUserUsernameOrderByCreatedAtDesc(String username);
+
+    long countByTeacherUserUsername(String username);
 }

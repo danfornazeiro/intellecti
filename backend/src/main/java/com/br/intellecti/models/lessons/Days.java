@@ -28,6 +28,7 @@ public class Days {
     private StudyPlans studyPlan;
 
     @OneToMany(mappedBy = "day", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("orderIndex ASC")
     private List<Contents> contents = new ArrayList<>();
     @Column(name = "is_completed", nullable = false)
     private Boolean isCompleted;

@@ -1,28 +1,21 @@
+import { apiRequest } from './http';
+
 export interface LoginRequest {
   username: string;
-  password:  string;
+  password: string;
 }
 
 export interface LoginResponse {
   username: string;
   token: string;
+  role?: string;
 }
 
-import { AUTH_BASE_URL } from './api';
-
-export async function loginUser(credentials: LoginRequest): Promise<LoginResponse> {
-  const response = await fetch(`${AUTH_BASE_URL}/login`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(credentials),
+export function loginUser(credentials: LoginRequest): Promise<LoginResponse> {
+  return apiRequest<LoginResponse>('/auth/login', {
+    method: 'POST',
+    body: credentials,
+    errorMessage: 'Usuário ou senha incorretos.',
+    skipAuthRedirect: true,
   });
-
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Usuário ou senha incorretos.");
-  }
-
-  return response.json();
 }

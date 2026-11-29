@@ -30,7 +30,7 @@ const typeColors: Record<string, string> = {
 
 const avatarColors = ['#1E88E5', '#22C55E', '#8B5CF6', '#FFC107', '#EF4444', '#F97316', '#14B8A6', '#EC4899'];
 
-export function Students({ navigate }: NavigationProps) {
+export function Students(_props: NavigationProps) {
   const navigateRouter = useNavigate();
   const { studentId } = useParams<{ studentId: string }>();
   const [studentsList, setStudentsList] = useState<StudentResponse[]>([]);

@@ -31,6 +31,7 @@ public class StudyPlans {
     @Column(name = "study_plan_status", nullable = false)
     private StudyPlanStatus studyPlanStatus;
     @OneToMany(mappedBy = "studyPlan", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("number ASC")
     private List<Days> days = new ArrayList<>();
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

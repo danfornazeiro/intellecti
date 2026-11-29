@@ -12,10 +12,23 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
-    show-sql: true
+    show-sql: ${SHOW_SQL:false}
+    open-in-view: false
   flyway:
     enabled: true
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: ${MAX_FILE_SIZE:10MB}
+      max-request-size: ${MAX_REQUEST_SIZE:25MB}
+
 jwt:
   secret: ${JWT_SECRET}
   expiration: 3600000
+
+app:
+  # Fuso usado para datas de login (streak), prazos e o fechamento diário das atribuições.
+  timezone: ${APP_TIMEZONE:America/Sao_Paulo}
+  cors:
+    # Lista separada por vírgula. Aceita padrões, ex.: https://*.vercel.app
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:*}
