@@ -1,24 +1,26 @@
-﻿import { useState, type ReactNode } from 'react';
+import { Suspense, lazy, useState, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import { AuthPages } from './components/auth/AuthPages';
 import { StudentLayout } from './components/student/StudentLayout';
 import { TeacherLayout } from './components/teacher/TeacherLayout';
-import { StudentDashboard } from './components/student/StudentDashboard';
-import { AssignmentScreen } from './components/student/AssignmentScreen';
-import { OpenedAssignmentScreen } from './components/student/OpenedAssignmentScreen';
-import { ProgressScreen } from './components/student/ProgressScreen';
-import { StudentActivitiesPage } from './components/student/activities/StudentActivitiesPage';
-import { StudentTopicView } from './components/student/activities/StudentTopicView';
-import { StudentActivityView } from './components/student/activities/StudentActivityView';
-import { Profile } from './components/shared/Profile';
-import { TeacherDashboard } from './components/teacher/TeacherDashboard';
-import { StudyPlans } from './components/teacher/StudyPlans';
-import { Assignments } from './components/teacher/Assignments';
-import { Students } from './components/teacher/Students';
-import { Analytics } from './components/teacher/Analytics';
-import { ActivitiesPage } from './components/teacher/activities/ActivitiesPage';
-import { TopicView } from './components/teacher/activities/TopicView';
 import { AUTH_ROLES, LOCAL_STORAGE_KEYS } from './constants/auth';
+import { DetailSkeleton } from './components/shared/Skeletons';
+
+const StudentDashboard = lazy(() => import('./components/student/StudentDashboard').then((m) => ({ default: m.StudentDashboard })));
+const AssignmentScreen = lazy(() => import('./components/student/AssignmentScreen').then((m) => ({ default: m.AssignmentScreen })));
+const OpenedAssignmentScreen = lazy(() => import('./components/student/OpenedAssignmentScreen').then((m) => ({ default: m.OpenedAssignmentScreen })));
+const ProgressScreen = lazy(() => import('./components/student/ProgressScreen').then((m) => ({ default: m.ProgressScreen })));
+const StudentActivitiesPage = lazy(() => import('./components/student/activities/StudentActivitiesPage').then((m) => ({ default: m.StudentActivitiesPage })));
+const StudentTopicView = lazy(() => import('./components/student/activities/StudentTopicView').then((m) => ({ default: m.StudentTopicView })));
+const StudentActivityView = lazy(() => import('./components/student/activities/StudentActivityView').then((m) => ({ default: m.StudentActivityView })));
+const Profile = lazy(() => import('./components/shared/Profile').then((m) => ({ default: m.Profile })));
+const TeacherDashboard = lazy(() => import('./components/teacher/TeacherDashboard').then((m) => ({ default: m.TeacherDashboard })));
+const StudyPlans = lazy(() => import('./components/teacher/StudyPlans').then((m) => ({ default: m.StudyPlans })));
+const Assignments = lazy(() => import('./components/teacher/Assignments').then((m) => ({ default: m.Assignments })));
+const Students = lazy(() => import('./components/teacher/Students').then((m) => ({ default: m.Students })));
+const Analytics = lazy(() => import('./components/teacher/Analytics').then((m) => ({ default: m.Analytics })));
+const ActivitiesPage = lazy(() => import('./components/teacher/activities/ActivitiesPage').then((m) => ({ default: m.ActivitiesPage })));
+const TopicView = lazy(() => import('./components/teacher/activities/TopicView').then((m) => ({ default: m.TopicView })));
 
 export type AppView =
   | 'login' | 'register'
@@ -124,6 +126,7 @@ export default function App() {
   };
 
   return (
+    <Suspense fallback={<div className="p-4 lg:p-6 max-w-6xl mx-auto"><DetailSkeleton /></div>}>
     <Routes>
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/login" element={<AuthPages currentView="login" navigate={routerNavigate} setUserRole={setUserRole} />} />
@@ -177,5 +180,6 @@ export default function App() {
       <Route path="/teacher/home" element={<Navigate to="/teacher/dashboard" replace />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
+    </Suspense>
   );
 }

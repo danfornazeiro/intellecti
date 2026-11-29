@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Home, ClipboardList, TrendingUp, User, BookOpen, Bell, Search, X, Menu, BarChart2, FolderOpen } from 'lucide-react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { DetailSkeleton } from '../shared/Skeletons';
 import { AppShellNav, getCurrentUserIdentity } from '../shared/AppShellNav';
 import { BRAND_NAME, GRADIENTS, THEME_COLORS } from '../../constants/theme';
 
@@ -172,7 +173,9 @@ export function StudentLayout() {
               transition={{ duration: 0.2 }}
               className="h-full"
             >
-              <Outlet />
+              <Suspense fallback={<div className="p-4 lg:p-6 max-w-6xl mx-auto"><DetailSkeleton /></div>}>
+                <Outlet />
+              </Suspense>
             </motion.div>
           </AnimatePresence>
         </main>

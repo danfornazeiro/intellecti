@@ -12,6 +12,7 @@ import {
   type StudentAssignmentProgress,
 } from '../../services/assignmentService';
 import { fetchStudyPlans, type StudyPlanResponse } from '../../services/lessonService';
+import { ListSkeleton } from '../shared/Skeletons';
 
 // Tipagem da resposta de tarefa vinda do seu backend
 export interface AssignmentResponse {
@@ -62,7 +63,7 @@ export function Assignments(_props: NavigationProps) {
   });
   const [availablePlans, setAvailablePlans] = useState<StudyPlanResponse[]>([]);
   const [studentsList, setStudentsList] = useState<StudentResponse[]>([]);
-  const [isLoadingStudents, setIsLoadingStudents] = useState(false);
+  const [, setIsLoadingStudents] = useState(false);
   const [isSavingAssignment, setIsSavingAssignment] = useState(false);
 
   // Carrega todos os dados necessários da API ao montar a tela
@@ -219,9 +220,7 @@ export function Assignments(_props: NavigationProps) {
 
       {/* Loading state */}
       {isLoadingAssignments ? (
-        <div className="flex justify-center py-12">
-          <div className="w-8 h-8 border-4 border-[#1E88E5] border-t-transparent rounded-full animate-spin" />
-        </div>
+        <ListSkeleton rows={3} />
       ) : (
         /* Assignment cards */
         <div className="space-y-3">

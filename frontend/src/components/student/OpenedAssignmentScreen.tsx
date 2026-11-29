@@ -3,13 +3,13 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronRight,
-  Loader2,
   AlertCircle,
   User,
 } from 'lucide-react';
 import type { AppView, NavigationProps } from '../../App';
 import { fetchOpenedStudentAssignment, type AssignmentProgressDTO, type OpenedStudyPlanResponseDTO, type StudyPlanResponseDTO } from '../../services/StudentAssignmentService';
 import { ContentCard } from './ContentCard';
+import { DetailSkeleton } from '../shared/Skeletons';
 
 interface OpenedAssignmentScreenProps extends NavigationProps {
   assignmentId?: string;
@@ -83,10 +83,7 @@ export function OpenedAssignmentScreen({ navigate, assignmentId, params }: Opene
 
   if (loading) {
     return (
-      <div className="min-h-[400px] flex flex-col items-center justify-center gap-3 text-[#6B7280]">
-        <Loader2 className="w-8 h-8 animate-spin text-[#1E88E5]" />
-        <p className="text-sm font-medium">Carregando plano de estudos...</p>
-      </div>
+      <div className="p-4 lg:p-6 max-w-7xl mx-auto"><DetailSkeleton /></div>
     );
   }
 

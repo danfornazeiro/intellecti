@@ -18,6 +18,20 @@ export function ActivitiesPage() {
   const [tab, setTab] = useState<Tab>(() => (sessionStorage.getItem('teacher-activities-tab') as Tab) || 'GRAMMAR');
   const [topics, setTopics] = useState<TopicDTO[] | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [creatingExamples, setCreatingExamples] = useState(false);
+
+  const createExamples = async () => {
+    setCreatingExamples(true);
+    try {
+      const created = await teacherActivities.createExamples();
+      toast.success(created.length ? `${created.length} pasta(s) de exemplo criada(s): Present Perfect e Wild Animals.` : 'As pastas de exemplo já existem.');
+      if (tab !== 'WEEKLY') await load(tab);
+    } catch (error) {
+      toast.error(errorText(error));
+    } finally {
+      setCreatingExamples(false);
+    }
+  };
 
   const load = useCallback(async (category: ActivityCategory) => {
     setTopics(null);
@@ -81,7 +95,13 @@ export function ActivitiesPage() {
           <FolderOpen className="w-10 h-10 mx-auto text-gray-300 mb-3" />
           <p className="font-semibold text-gray-700">Nenhuma pasta em {CATEGORY_LABELS[tab]}</p>
           <p className="text-sm text-[#6B7280] mb-4">Crie uma pasta de tema, ex.: "Present Perfect" ou "Wild Animals".</p>
-          <button onClick={() => setShowCreate(true)} className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#1E88E5] text-white">Criar pasta</button>
+          <div className="flex flex-wrap justify-center gap-2">
+            <button onClick={() => setShowCreate(true)} className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#1E88E5] text-white">Criar pasta</button>
+            <button disabled={creatingExamples} onClick={createExamples}
+                    className="px-4 py-2 rounded-xl text-sm font-semibold border border-gray-200 text-[#374151] hover:bg-gray-50 inline-flex items-center gap-2">
+              {creatingExamples && <Loader2 className="w-4 h-4 animate-spin" />} Criar pastas de exemplo
+            </button>
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">

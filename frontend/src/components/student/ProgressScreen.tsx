@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { BookOpen, CheckCircle, Clock, Star, TrendingUp, Award, BarChart2 } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, AreaChart, Area } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import type { NavigationProps } from '../../App';
 
 const weeklyData = [
@@ -25,7 +25,7 @@ const assignments = [
   { id: 5, name: 'Grammar Fundamentals', grade: 'B', score: 82, completion: 100, date: 'May 25, 2026', feedback: 'Good foundation. Focus on conditionals.' },
 ];
 
-const activityGrid = Array.from({ length: 70 }, (_, i) => ({
+const activityGrid = Array.from({ length: 70 }, () => ({
   active: Math.random() > 0.35,
   intensity: Math.floor(Math.random() * 4) + 1,
 }));
@@ -60,7 +60,7 @@ function CircularProgress({ percent, size = 100, strokeWidth = 9 }: { percent: n
   );
 }
 
-export function ProgressScreen({ currentView, navigate }: NavigationProps) {
+export function ProgressScreen({ currentView }: NavigationProps) {
   const [activeTab, setActiveTab] = useState<'progress' | 'grades'>(currentView === 'student/grades' ? 'grades' : 'progress');
 
   return (

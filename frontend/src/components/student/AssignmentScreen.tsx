@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { ChevronRight, Calendar, Loader2, BookOpen, AlertCircle } from 'lucide-react';
+import { ChevronRight, Calendar, BookOpen, AlertCircle } from 'lucide-react';
 import type { AppView, NavigationProps } from '../../App';
 import { fetchStudentAssignments, type AssignmentStudentResponseDTO } from '../../services/StudentAssignmentService';
+import { ListSkeleton, SkeletonBlock } from '../shared/Skeletons';
 
 export function AssignmentScreen({ navigate }: NavigationProps) {
   const [assignments, setAssignments] = useState<AssignmentStudentResponseDTO[]>([]);
@@ -45,10 +46,7 @@ export function AssignmentScreen({ navigate }: NavigationProps) {
 
   if (loading) {
     return (
-      <div className="min-h-[400px] flex flex-col items-center justify-center gap-3 text-[#6B7280]">
-        <Loader2 className="w-8 h-8 animate-spin text-[#1E88E5]" />
-        <p className="text-sm font-medium">Carregando suas tarefas...</p>
-      </div>
+      <div className="p-4 lg:p-6 max-w-3xl mx-auto space-y-4"><SkeletonBlock className="h-8 w-48" /><ListSkeleton rows={4} /></div>
     );
   }
 

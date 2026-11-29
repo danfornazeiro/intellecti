@@ -16,6 +16,7 @@ import {
   type StudyPlanResponse 
 } from '../../services/lessonService';
 import { StudyPlanEditor } from './StudyPlanEditor';
+import { CardGridSkeleton } from '../shared/Skeletons';
 
 const contentTypeConfig = {
   lesson: { icon: FileText, color: '#1E88E5', bg: '#EFF6FF', label: 'Lesson' },
@@ -50,6 +51,7 @@ const statusColors: Record<string, {bg: string; text: string; dot: string}> = {
 
 export function StudyPlans({ currentView, navigate }: NavigationProps) {
   const [plans, setPlans] = useState<StudyPlanResponse[]>([]);
+  const [loadingPlans, setLoadingPlans] = useState(true);
   const [showCreate, setShowCreate] = useState(currentView === 'teacher/create-plan');
   const [createStep, setCreateStep] = useState<1 | 2 | 3>(1);
   const [expandedDay, setExpandedDay] = useState<number | null>(1);
@@ -78,6 +80,8 @@ export function StudyPlans({ currentView, navigate }: NavigationProps) {
     } catch (error) {
       console.error(error);
       toast.error('Erro ao carregar os planos de estudo.');
+    } finally {
+      setLoadingPlans(false);
     }
   };
 
@@ -507,6 +511,7 @@ export function StudyPlans({ currentView, navigate }: NavigationProps) {
         ))}
       </div>
 
+      {loadingPlans ? <CardGridSkeleton count={3} /> : (
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {plans.map(plan => {
           const status = (plan.studyPlanStatus || 'draft').toLowerCase();
@@ -599,6 +604,7 @@ export function StudyPlans({ currentView, navigate }: NavigationProps) {
           </div>
         </motion.button>
       </div>
+      )}
 
       {/* Edit content modal */}
       <AnimatePresence>

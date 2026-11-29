@@ -11,7 +11,7 @@ const completionByWeek = [
   { week: 'Jul W3', rate: 91 },
 ];
 
-const gradeDistribution = [
+export const gradeDistribution = [
   { grade: 'A+ (95-100)', students: 28 },
   { grade: 'A (90-94)', students: 45 },
   { grade: 'B+ (85-89)', students: 62 },
@@ -57,7 +57,7 @@ const pieData = [
   { name: 'Below C', value: 10, color: '#EF4444' },
 ];
 
-export function Analytics({ navigate }: NavigationProps) {
+export function Analytics(_props: NavigationProps) {
   return (
     <div className="p-4 lg:p-6 max-w-7xl mx-auto space-y-5">
       <div className="mb-2">

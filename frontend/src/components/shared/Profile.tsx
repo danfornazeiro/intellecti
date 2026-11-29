@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Camera, Bell, Globe, Shield, LogOut, ChevronRight, Award, BookOpen, Edit2, Check, Loader2 } from 'lucide-react';
+import { Camera, Bell, Globe, Shield, LogOut, ChevronRight, Award, BookOpen, Edit2, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import type { NavigationProps } from '../../App';
 import { BRAND_NAME, GRADIENTS, THEME_COLORS } from '../../constants/theme';
+import { SkeletonBlock } from '../shared/Skeletons';
 import { 
   fetchStudentMe, 
   fetchTeacherMe, 
@@ -111,10 +112,7 @@ export function Profile({ role, navigate }: ProfileProps) {
 
   if (loading) {
     return (
-      <div className="min-h-[400px] flex flex-col items-center justify-center gap-3 text-[#6B7280]">
-        <Loader2 className="w-8 h-8 animate-spin text-[#1E88E5]" />
-        <p className="text-sm font-medium">Carregando seu perfil...</p>
-      </div>
+      <div className="p-4 lg:p-6 max-w-3xl mx-auto space-y-4"><SkeletonBlock className="h-40" /><SkeletonBlock className="h-24" /><SkeletonBlock className="h-24" /></div>
     );
   }
 

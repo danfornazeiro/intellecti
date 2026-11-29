@@ -220,6 +220,7 @@ export const teacherActivities = {
   weekly: (date?: string) =>
     apiRequest<TeacherWeeklyActivityDTO[]>(`${T}/weekly${date ? `?date=${date}` : ''}`, { errorMessage: 'Não foi possível carregar a revisão semanal.' }),
   ranking: () => apiRequest<PointsDTO[]>(`${T}/ranking`, { errorMessage: 'Não foi possível carregar o ranking.' }),
+  createExamples: () => apiRequest<TopicDTO[]>(`${T}/examples`, { method: 'POST', errorMessage: 'Não foi possível criar os exemplos.' }),
   uploadPath: (activityId: string) => `${T}/${activityId}/files`,
 };
 

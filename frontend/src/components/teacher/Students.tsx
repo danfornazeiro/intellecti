@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Search, Filter, ArrowLeft, TrendingUp, BookOpen, CheckCircle, Clock, Star, MessageSquare, Loader2, AlertCircle } from 'lucide-react';
+import { Search, Filter, ArrowLeft, TrendingUp, BookOpen, CheckCircle, Clock, Star, MessageSquare, AlertCircle } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { NavigationProps } from '../../App';
 import { getAllStudent, type StudentResponse } from '../../services/studentService';
+import { ListSkeleton, SkeletonBlock } from '../shared/Skeletons';
 const gradeProgressData = [
   { week: 'W1', grade: 72 }, { week: 'W2', grade: 75 }, { week: 'W3', grade: 79 },
   { week: 'W4', grade: 82 }, { week: 'W5', grade: 85 }, { week: 'W6', grade: 88 },
@@ -99,10 +100,7 @@ export function Students(_props: NavigationProps) {
 
   if (loading) {
     return (
-      <div className="min-h-[400px] flex flex-col items-center justify-center gap-3 text-[#6B7280]">
-        <Loader2 className="w-8 h-8 animate-spin text-[#1E88E5]" />
-        <p className="text-sm font-medium">Carregando alunos...</p>
-      </div>
+      <div className="p-4 lg:p-6 max-w-7xl mx-auto space-y-4"><SkeletonBlock className="h-8 w-48" /><ListSkeleton rows={5} /></div>
     );
   }
 

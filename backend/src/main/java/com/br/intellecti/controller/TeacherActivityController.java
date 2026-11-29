@@ -15,6 +15,7 @@ import com.br.intellecti.dto.files.AttachmentDTO;
 import com.br.intellecti.models.enums.ActivityCategory;
 import com.br.intellecti.service.activities.ActivityLibraryService;
 import com.br.intellecti.service.activities.ActivityQuestionService;
+import com.br.intellecti.service.activities.ExampleContentService;
 import com.br.intellecti.service.activities.PointsService;
 import com.br.intellecti.service.activities.SubmissionService;
 import com.br.intellecti.service.activities.WeeklyReviewService;
@@ -43,15 +44,23 @@ public class TeacherActivityController {
     private final SubmissionService submissionService;
     private final WeeklyReviewService weeklyReviewService;
     private final PointsService pointsService;
+    private final ExampleContentService exampleContentService;
 
     public TeacherActivityController(ActivityLibraryService service, ActivityQuestionService questionService,
                                      SubmissionService submissionService, WeeklyReviewService weeklyReviewService,
-                                     PointsService pointsService) {
+                                     PointsService pointsService, ExampleContentService exampleContentService) {
         this.service = service;
         this.questionService = questionService;
         this.submissionService = submissionService;
         this.weeklyReviewService = weeklyReviewService;
         this.pointsService = pointsService;
+        this.exampleContentService = exampleContentService;
+    }
+
+    @PostMapping("/examples")
+    @Operation(summary = "Cria pastas de exemplo (Present Perfect e Wild Animals) para o professor logado")
+    public List<TopicDTO> createExamples(@AuthenticationPrincipal JWTUserData user) {
+        return exampleContentService.createExamples(user.username());
     }
 
     @GetMapping("/weekly")

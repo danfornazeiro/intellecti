@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { motion } from 'motion/react';
-import { ArrowRight, Flame, Calendar, BookOpen, Trophy, Clock, ChevronLeft, ChevronRight, Star, Zap } from 'lucide-react';
+import { ArrowRight, Flame, BookOpen, Trophy, Clock, ChevronLeft, ChevronRight, Star, Zap } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'recharts';
 import type { NavigationProps } from '../../App';
 import { fetchStudentMe } from '../../services/userService';
