@@ -128,6 +128,16 @@ public class FileStorageService {
                         java.util.stream.Collectors.mapping(AttachmentDTO::from, java.util.stream.Collectors.toList())));
     }
 
+    @Transactional(readOnly = true)
+    public Map<UUID, List<AttachmentDTO>> groupByActivity(Collection<UUID> activityIds) {
+        if (activityIds.isEmpty()) {
+            return Map.of();
+        }
+        return repository.findByActivityIdInOrderByCreatedAtAsc(activityIds).stream()
+                .collect(java.util.stream.Collectors.groupingBy(StoredFileInfo::getActivityId,
+                        java.util.stream.Collectors.mapping(AttachmentDTO::from, java.util.stream.Collectors.toList())));
+    }
+
     @Transactional
     public void delete(UUID fileId) {
         repository.deleteById(fileId);

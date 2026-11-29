@@ -18,4 +18,6 @@ public interface StoredFileInfo {
     LocalDateTime getCreatedAt();
 
     UUID getContentId();
+
+    UUID getActivityId();
 }

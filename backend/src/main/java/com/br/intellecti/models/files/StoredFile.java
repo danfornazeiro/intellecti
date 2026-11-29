@@ -41,6 +41,17 @@ public class StoredFile {
     @Column(name = "content_id")
     private UUID contentId;
 
+    @Column(name = "activity_id")
+    private UUID activityId;
+
+    public UUID getActivityId() {
+        return activityId;
+    }
+
+    public void setActivityId(UUID activityId) {
+        this.activityId = activityId;
+    }
+
     public UUID getId() {
         return id;
     }

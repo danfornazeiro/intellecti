@@ -53,10 +53,12 @@ public class SecurityConfig {
                                 "/api/assignment/*/progress").hasRole(TEACHER)
                         .requestMatchers("/api/student/get-all").hasRole(TEACHER)
                         .requestMatchers("/api/me/teacher").hasRole(TEACHER)
+                        .requestMatchers("/api/teacher/**").hasRole(TEACHER)
                         // Aluno
                         .requestMatchers("/api/assignment/open/**").hasRole(STUDENT)
                         .requestMatchers("/api/student-assignment/**").hasRole(STUDENT)
                         .requestMatchers("/api/me/student").hasRole(STUDENT)
+                        .requestMatchers("/api/student/activities/**").hasRole(STUDENT)
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(handling -> handling

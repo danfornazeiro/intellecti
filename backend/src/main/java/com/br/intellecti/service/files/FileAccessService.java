@@ -5,6 +5,9 @@ import com.br.intellecti.exception.NotFoundException;
 import com.br.intellecti.models.files.StoredFileInfo;
 import com.br.intellecti.models.lessons.Contents;
 import com.br.intellecti.models.users.User;
+import com.br.intellecti.models.activities.Activity;
+import com.br.intellecti.models.enums.Role;
+import com.br.intellecti.repository.ActivityRepository;
 import com.br.intellecti.repository.AssignmentStudentRepository;
 import com.br.intellecti.repository.ContentRepository;
 import com.br.intellecti.repository.UserRepository;
@@ -22,12 +25,15 @@ public class FileAccessService {
     private final UserRepository userRepository;
     private final ContentRepository contentRepository;
     private final AssignmentStudentRepository assignmentStudentRepository;
+    private final ActivityRepository activityRepository;
 
     public FileAccessService(UserRepository userRepository, ContentRepository contentRepository,
-                             AssignmentStudentRepository assignmentStudentRepository) {
+                             AssignmentStudentRepository assignmentStudentRepository,
+                             ActivityRepository activityRepository) {
         this.userRepository = userRepository;
         this.contentRepository = contentRepository;
         this.assignmentStudentRepository = assignmentStudentRepository;
+        this.activityRepository = activityRepository;
     }
 
     public User currentUser(String username) {
@@ -50,13 +56,29 @@ public class FileAccessService {
     }
 
     protected boolean canRead(StoredFileInfo file, String username) {
-        if (file.getUploadedBy().equals(currentUser(username).getId())) {
+        User user = currentUser(username);
+        if (file.getUploadedBy().equals(user.getId())) {
             return true;
         }
         if (file.getContentId() != null) {
             return canReadContent(file.getContentId(), username);
         }
+        if (file.getActivityId() != null) {
+            return canReadActivity(file.getActivityId(), user);
+        }
         return false;
+    }
+
+    /** Material de atividade: o professor dono ou qualquer aluno, se a atividade estiver publicada. */
+    private boolean canReadActivity(UUID activityId, User user) {
+        Activity activity = activityRepository.findById(activityId).orElse(null);
+        if (activity == null) {
+            return false;
+        }
+        if (activity.getTopic().getTeacher().getUser().getId().equals(user.getId())) {
+            return true;
+        }
+        return user.getRole() == Role.ROLE_STUDENT && activity.isPublished();
     }
 
     private boolean canReadContent(UUID contentId, String username) {
