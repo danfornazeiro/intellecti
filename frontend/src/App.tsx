@@ -13,6 +13,8 @@ import { StudyPlans } from './components/teacher/StudyPlans';
 import { Assignments } from './components/teacher/Assignments';
 import { Students } from './components/teacher/Students';
 import { Analytics } from './components/teacher/Analytics';
+import { ActivitiesPage } from './components/teacher/activities/ActivitiesPage';
+import { TopicView } from './components/teacher/activities/TopicView';
 import { AUTH_ROLES, LOCAL_STORAGE_KEYS } from './constants/auth';
 
 export type AppView =
@@ -159,6 +161,8 @@ export default function App() {
         <Route path="assignments" element={<Assignments navigate={routerNavigate} currentView="teacher/assignments" />} />
         <Route path="students" element={<Students navigate={routerNavigate} currentView="teacher/students" />} />
         <Route path="students/:studentId" element={<Students navigate={routerNavigate} currentView="teacher/students" />} />
+        <Route path="activities" element={<ActivitiesPage />} />
+        <Route path="activities/:topicId" element={<TopicView />} />
         <Route path="analytics" element={<Analytics navigate={routerNavigate} currentView="teacher/analytics" />} />
         <Route path="profile" element={<Profile role="teacher" navigate={routerNavigate} currentView="teacher/profile" />} />
       </Route>

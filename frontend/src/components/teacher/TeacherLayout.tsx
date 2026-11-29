@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   LayoutDashboard, BookOpen, ClipboardList, Users, BarChart2,
-  User, Bell, Search, X, Menu, Settings
+  User, Bell, Search, X, Menu, Settings, FolderOpen
 } from 'lucide-react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AppShellNav, getCurrentUserIdentity } from '../shared/AppShellNav';
@@ -11,6 +11,7 @@ import { BRAND_NAME, GRADIENTS, THEME_COLORS } from '../../constants/theme';
 const navItems = [
   { id: '/teacher/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: '/teacher/study-plans', label: 'Study Plans', icon: BookOpen },
+  { id: '/teacher/activities', label: 'Atividades', icon: FolderOpen },
   { id: '/teacher/assignments', label: 'Assignments', icon: ClipboardList },
   { id: '/teacher/students', label: 'Students', icon: Users },
   { id: '/teacher/analytics', label: 'Analytics', icon: BarChart2 },
@@ -19,6 +20,7 @@ const navItems = [
 
 function getPageTitle(path: string) {
   if (path.startsWith('/teacher/study-plans')) return 'Study Plans';
+  if (path.startsWith('/teacher/activities')) return 'Atividades';
   if (path === '/teacher/dashboard') return 'Dashboard';
   if (path === '/teacher/assignments') return 'Assignments';
   if (path === '/teacher/students') return 'Students';
@@ -48,7 +50,8 @@ export function TeacherLayout() {
           isActiveItem={(id, path) =>
             path === id ||
             (path === '/teacher/create-plan' && id === '/teacher/study-plans') ||
-            (id === '/teacher/students' && path.startsWith('/teacher/students'))
+            (id === '/teacher/students' && path.startsWith('/teacher/students')) ||
+            (id === '/teacher/activities' && path.startsWith('/teacher/activities'))
           }
         />
       </aside>
@@ -93,7 +96,7 @@ export function TeacherLayout() {
                   subtitle=""
                   accent="#1E88E5"
                   compact
-                  isActiveItem={(id, path) => path === id || (path === '/teacher/create-plan' && id === '/teacher/study-plans')}
+                  isActiveItem={(id, path) => path === id || (path === '/teacher/create-plan' && id === '/teacher/study-plans') || (id === '/teacher/activities' && path.startsWith('/teacher/activities'))}
                 />
               </div>
             </motion.aside>
