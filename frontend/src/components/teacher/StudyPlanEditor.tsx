@@ -8,6 +8,8 @@ import {
   addContentToDay, addDayToStudyPlan, deleteContent, deleteDay, deleteQuestion, fetchStudyPlanById,
   saveQuestion, updateContent, updateDay, updateStudyPlan, type StudyPlanResponse,
 } from '../../services/lessonService';
+import type { AttachmentDTO } from '../../services/fileService';
+import { AttachmentList, AttachmentsHeader, FileUploadButton } from '../shared/Attachments';
 
 type Plan = StudyPlanResponse;
 type Day = NonNullable<Plan['days']>[number];
@@ -257,6 +259,7 @@ function ContentEditor({ content, readOnly, saving, run }: ContentEditorProps) {
   const [answer, setAnswer] = useState(question?.correctAnswer ?? '');
   const [explanation, setExplanation] = useState(question?.explanation ?? '');
   const [points, setPoints] = useState(question?.points ?? 10);
+  const [attachments, setAttachments] = useState<AttachmentDTO[]>(content.attachments ?? []);
 
   if (readOnly) {
     return (
@@ -265,6 +268,12 @@ function ContentEditor({ content, readOnly, saving, run }: ContentEditorProps) {
           <FileText className="w-4 h-4 text-[#1E88E5]" /> {content.orderIndex}. {content.title}
         </div>
         <p className="text-sm text-[#374151] mt-2 whitespace-pre-wrap">{content.content}</p>
+        {attachments.length > 0 && (
+          <div className="mt-3 space-y-1.5">
+            <AttachmentsHeader count={attachments.length} />
+            <AttachmentList attachments={attachments} />
+          </div>
+        )}
         {question && (
           <div className="mt-3 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] p-3 text-sm">
             <div className="font-semibold text-[#92400E] flex items-center gap-1.5"><HelpCircle className="w-4 h-4" /> {question.statement}</div>
@@ -283,6 +292,20 @@ function ContentEditor({ content, readOnly, saving, run }: ContentEditorProps) {
         <input className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Título" />
       </div>
       <textarea className={`${inputClass} min-h-24`} value={text} onChange={(e) => setText(e.target.value)} placeholder="Texto / material da aula" />
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between">
+          <AttachmentsHeader count={attachments.length} />
+          <FileUploadButton
+            uploadPath={`/lessons/content/${content.id}/files`}
+            onUploaded={(attachment) => setAttachments((list) => [...list, attachment])}
+          />
+        </div>
+        <AttachmentList
+          attachments={attachments}
+          canDelete
+          onDeleted={(id) => setAttachments((list) => list.filter((a) => a.id !== id))}
+        />
+      </div>
       <div className="flex flex-wrap justify-end gap-2">
         <button onClick={() => setShowQuestion(!showQuestion)}
                 className="mr-auto px-3 py-2 rounded-xl text-xs border border-[#FDE68A] text-[#B45309] bg-[#FFFBEB] flex items-center gap-1.5">

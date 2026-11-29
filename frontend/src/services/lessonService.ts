@@ -1,4 +1,5 @@
 import { apiRequest } from './http';
+import type { AttachmentDTO } from './fileService';
 
 export interface StudyPlanRequest {
   title: string;
@@ -30,6 +31,7 @@ export interface StudyPlanResponse {
         explanation?: string | null;
         points?: number;
       } | null;
+      attachments?: AttachmentDTO[];
     }>;
   }>;
 }

@@ -1,5 +1,6 @@
 package com.br.intellecti.service;
 
+import com.br.intellecti.dto.files.AttachmentDTO;
 import com.br.intellecti.dto.lessons.mapper.StudyPlanMapper;
 import com.br.intellecti.dto.lessons.request.ContentRequestDTO;
 import com.br.intellecti.dto.lessons.request.DayRequestDTO;
@@ -21,6 +22,8 @@ import com.br.intellecti.repository.DaysRepository;
 import com.br.intellecti.repository.QuestionRepository;
 import com.br.intellecti.repository.StudyPlanRepository;
 import com.br.intellecti.repository.TeacherRepository;
+import com.br.intellecti.service.files.FileStorageService;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,11 +40,12 @@ public class LessonsService {
     private final StudyPlanMapper studyPlanMapper;
     private final AssignmentRepository assignmentRepository;
     private final QuestionRepository questionRepository;
+    private final FileStorageService fileStorageService;
 
     public LessonsService(TeacherRepository teacherRepository, StudyPlanRepository studyPlanRepository,
                           ContentRepository contentRepository, DaysRepository daysRepository,
                           StudyPlanMapper studyPlanMapper, AssignmentRepository assignmentRepository,
-                          QuestionRepository questionRepository) {
+                          QuestionRepository questionRepository, FileStorageService fileStorageService) {
         this.teacherRepository = teacherRepository;
         this.studyPlanRepository = studyPlanRepository;
         this.contentRepository = contentRepository;
@@ -49,6 +53,20 @@ public class LessonsService {
         this.studyPlanMapper = studyPlanMapper;
         this.assignmentRepository = assignmentRepository;
         this.questionRepository = questionRepository;
+        this.fileStorageService = fileStorageService;
+    }
+
+    @Transactional
+    public AttachmentDTO attachFile(UUID contentId, MultipartFile file, String username) {
+        Contents content = findOwnedContent(contentId, username);
+        UUID uploader = content.getDay().getStudyPlan().getTeacher().getUser().getId();
+        return fileStorageService.store(file, uploader, stored -> stored.setContentId(content.getId()));
+    }
+
+    @Transactional(readOnly = true)
+    public List<AttachmentDTO> listFiles(UUID contentId, String username) {
+        Contents content = findOwnedContent(contentId, username);
+        return fileStorageService.listByContents(List.of(content.getId()));
     }
 
     @Transactional

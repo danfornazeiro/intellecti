@@ -1,5 +1,8 @@
 package com.br.intellecti.dto.lessons.response;
 
+import com.br.intellecti.dto.files.AttachmentDTO;
+
+import java.util.List;
 import java.util.UUID;
 
 public record ContentResponseDTO(
@@ -7,5 +10,6 @@ public record ContentResponseDTO(
         String title,
         String content,
         Integer orderIndex,
-        QuestionResponseDTO question) {
+        QuestionResponseDTO question,
+        List<AttachmentDTO> attachments) {
 }

@@ -5,6 +5,7 @@ import {
   answerContentQuestion, setContentCompleted,
   type AssignmentProgressDTO, type ContentDTO, type ContentProgressDTO,
 } from '../../services/StudentAssignmentService';
+import { AttachmentList, AttachmentsHeader } from '../shared/Attachments';
 
 interface ContentCardProps {
   assignmentId: string;
@@ -67,6 +68,13 @@ export function ContentCard({ assignmentId, content, progress, onProgress }: Con
         </span>
       </div>
       <div className="text-sm text-[#374151] leading-relaxed whitespace-pre-wrap">{content.content}</div>
+
+      {(content.attachments?.length ?? 0) > 0 && (
+        <div className="mt-4 space-y-1.5">
+          <AttachmentsHeader count={content.attachments!.length} />
+          <AttachmentList attachments={content.attachments!} />
+        </div>
+      )}
 
       {question && (
         <div className="mt-4 rounded-2xl bg-white border border-[#FDE68A] p-4 space-y-3">

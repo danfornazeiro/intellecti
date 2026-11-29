@@ -8,4 +8,6 @@ import java.util.UUID;
 
 public interface AssignmentStudentRepository extends JpaRepository<AssignmentStudent, UUID> {
     List<AssignmentStudent> findByStudentUserUsernameOrderByAssignmentDueDateAsc(String username);
+
+    boolean existsByStudentUserUsernameAndAssignmentStudyPlanId(String username, UUID studyPlanId);
 }

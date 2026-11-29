@@ -1,4 +1,5 @@
 import { apiRequest } from './http';
+import type { AttachmentDTO } from './fileService';
 
 export interface AssignmentStudentResponseDTO {
   id: string;
@@ -22,6 +23,7 @@ export interface ContentDTO {
   content: string;
   orderIndex: number;
   question?: QuestionDTO | null;
+  attachments?: AttachmentDTO[];
 }
 
 export interface DayDTO {
